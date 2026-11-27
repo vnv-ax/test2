@@ -1,0 +1,65 @@
+13:04:47.043 appwindow ctor
+13:04:47.151 ctor: web added
+13:04:47.643 web: source set
+13:04:51.675 app window closed
+15:11:49.154 appwindow ctor
+15:11:49.341 ctor: web added
+15:11:50.161 web: source set
+15:12:02.434 app window closed
+15:43:35.766 appwindow ctor
+15:43:36.248 unhandled: System.IO.FileNotFoundException: Could not find file 'C:\AI\Opencode\app.ico'.
+File name: 'C:\AI\Opencode\app.ico'
+   at Microsoft.Win32.SafeHandles.SafeFileHandle.CreateFile(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options)
+   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.FileStream..ctor(String path, FileMode mode, FileAccess access, FileShare share)
+   at System.Drawing.Icon..ctor(String fileName, Int32 width, Int32 height)
+   at T.AppWindow..ctor() in C:\AI\Opencode\TETRAD\0\src\AppWindow.cs:line 25
+   at T.Program.Main(String[] args) in C:\AI\Opencode\TETRAD\0\src\Program.cs:line 23
+15:44:10.038 appwindow ctor
+15:44:10.248 ctor: web added
+15:44:10.958 web: source set
+15:55:28.425 appwindow ctor
+15:55:28.581 ctor: web added
+15:55:29.223 web: source set
+15:55:34.886 app window closed
+15:57:17.880 appwindow ctor
+15:57:17.987 ctor: web added
+15:57:18.456 web: source set
+15:57:23.984 app window closed
+16:03:21.950 appwindow ctor
+16:03:22.086 ctor: web added
+16:03:22.580 web: source set
+16:04:38.568 appwindow ctor
+16:04:38.684 ctor: web added
+16:04:39.161 web: source set
+16:05:41.206 appwindow ctor
+16:05:41.324 ctor: web added
+16:05:41.808 web: source set
+16:05:42.142 web viewport: "{\"w\":1280,\"h\":672,\"dpr\":1.5}"
+16:06:12.971 appwindow ctor
+16:06:13.025 ctor: web added
+16:06:13.528 web: source set
+16:06:13.861 web viewport: "{\"w\":1280,\"h\":672,\"dpr\":1.5}"
+16:07:05.733 appwindow ctor
+16:07:05.784 ctor: web added
+16:07:06.290 web: source set
+16:07:06.626 web viewport: "{\"w\":1280,\"h\":672,\"dpr\":1.5}"
+16:07:31.655 appwindow ctor
+16:07:31.707 ctor: web added
+16:07:32.198 web: source set
+16:07:32.513 web viewport: "{\"w\":1280,\"h\":672,\"dpr\":1.5}"
+16:08:28.867 appwindow ctor
+16:08:28.915 ctor: web added
+16:08:29.392 web: source set
+16:08:29.700 web viewport: "{\"w\":1280,\"h\":672,\"dpr\":1.5}"
+16:08:33.941 appwindow ctor
+16:08:33.987 ctor: web added
+16:08:34.198 web: source set
+16:08:34.537 web viewport: "{\"w\":1280,\"h\":672,\"dpr\":1.5}"
+16:24:36.862 appwindow ctor
+16:24:36.909 ctor: web added
+16:24:37.425 web: source set
+16:24:37.738 web viewport: "{\"w\":1280,\"h\":672,\"dpr\":1.5}"
+16:24:55.161 app window closed

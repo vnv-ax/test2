@@ -97,28 +97,39 @@ export function textBlocks(text) {
   let titleUsed = false;
   for (const it of items) {
     if (it.kind === "empty") continue;
+    const runs = [ {
+      text: it.text,
+      bold: false,
+      italic: false,
+      underline: false,
+      highlight: null
+    } ];
     if (!titleUsed && it.kind === "para" && it.maybeTitle) {
       blocks.push({
         kind: "heading",
         text: it.text,
-        level: 1
+        level: 1,
+        runs: runs
       });
       titleUsed = true;
     } else if (it.kind === "heading") {
       blocks.push({
         kind: "heading",
         text: it.text,
-        level: Math.min(it.level + 1, 3)
+        level: Math.min(it.level + 1, 3),
+        runs: runs
       });
     } else if (it.kind === "bullet") {
       blocks.push({
         kind: "bullet",
-        text: it.text
+        text: it.text,
+        runs: runs
       });
     } else {
       blocks.push({
         kind: "para",
-        text: it.text
+        text: it.text,
+        runs: runs
       });
     }
   }

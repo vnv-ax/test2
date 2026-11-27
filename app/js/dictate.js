@@ -398,7 +398,7 @@ const GIGA_SHA256 = "ceb61454e2e1a2dec5872cbac1de0fe0a4271d1148f6b26b5bda53ff30a
   });
   $("btnDictToOffice").addEventListener("click", () => {
     if (!dictText.value) return toast("Пока нечего передавать");
-    sendToOffice(dictText.value, "Заметка передана в тетрадь");
+    sendToOffice(dictText.value, "Заметка передана в T");
   });
   $("btnDictClear").addEventListener("click", () => {
     dictText.value = "";

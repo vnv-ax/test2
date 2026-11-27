@@ -130,7 +130,7 @@ async function buildDocxBlob(normDoc) {
   const {Document: Document, Packer: Packer} = lib;
   const children = normDoc.blocks.map(b => docxBlock(b, lib));
   const doc = new Document({
-    creator: "Тетрадь",
+    creator: "T",
     title: normDoc.title,
     sections: [ {
       properties: {},

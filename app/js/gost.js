@@ -32,7 +32,7 @@ async function loadPrep() {
       if (prepInfo) prepInfo.textContent = "ЧЕРНОВИК ВОССТАНОВЛЕН";
     }
   } catch (err) {
-    console.warn("[тетрадь] черновик «Подготовки документа» не восстановился:", err);
+    console.warn("[t] черновик «Подготовки документа» не восстановился:", err);
   }
 }
 

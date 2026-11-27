@@ -146,6 +146,7 @@ button, a, select, label, summary, [role="button"],
   user-select: none;
 }
 textarea, input[type="text"], #editor, .ProseMirror { user-select: text }
+#editor .ProseMirror { white-space: pre-wrap }
 
 :focus-visible { outline: none }
 button:focus-visible, select:focus-visible, input[type="text"]:focus-visible,
@@ -324,8 +325,6 @@ kbd {
   width: min(780px, 100%);
   display: flex; flex-direction: column;
   background-color: var(--paper);
-  background-image: var(--grain);
-  background-size: 140px 140px;
   border: 1px solid rgba(63, 52, 34, .09);
   border-radius: var(--radius-paper);
   box-shadow: var(--shadow-paper);

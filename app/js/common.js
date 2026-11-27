@@ -8,7 +8,7 @@ const warned = new Set;
 export function warnOnce(key, ...args) {
   if (warned.has(key)) return;
   warned.add(key);
-  console.warn("[тетрадь]", ...args);
+  console.warn("[t]", ...args);
 }
 
 export function lsGet(key) {
@@ -207,7 +207,7 @@ function applyRoom(name) {
   document.querySelectorAll(".door[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
   const crumb = document.getElementById("crumbBoard");
   if (crumb) crumb.textContent = ROOM_TITLES[name];
-  document.title = name === "scan" ? "Приёмная — Тетрадь" : "Тетрадь";
+  document.title = name === "scan" ? "Приёмная — T" : "T";
   try {
     sessionStorage.setItem("cabinet-room", name);
   } catch {}
@@ -368,8 +368,9 @@ export function downloadText(text, filename) {
 }
 
 export function adoptTitles(root) {
+  const tipEl = document.querySelector(".tip");
   (root || document).querySelectorAll("[title]").forEach(el => {
-    if (el === tip) return;
+    if (el === tipEl) return;
     if (el.dataset.tip) return;
     el.dataset.tip = el.getAttribute("title");
     el.removeAttribute("title");

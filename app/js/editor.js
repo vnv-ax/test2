@@ -516,7 +516,7 @@ function initEditor() {
     editor.commands.focus();
   }
   function warnDraftBroken(err) {
-    console.warn("[тетрадь] черновик не восстановился — файл повреждён:", err);
+    console.warn("[t] черновик не восстановился — файл повреждён:", err);
   }
   function onEditorUpdate() {
     normalizeEmptyHeading();

@@ -1,10 +1,9 @@
-const CACHE = "tetrad";
+const CACHE = "tetrad-v4";
 
 const PREFIX = "tetrad-";
 
 const CORE = [
   "./",
-  "CNAME",
   "css/fonts.css",
   "css/gost.css",
   "css/style.css",
@@ -83,8 +82,6 @@ const CORE = [
   "icons/icon-512.png",
   "icons/icon-maskable-192.png",
   "icons/icon-maskable-512.png",
-  "icons/manifest-icon-192.maskable.png",
-  "icons/manifest-icon-512.maskable.png",
   "index.html",
   "js/asr.worker.js",
   "js/audio.features.js",
@@ -153,7 +150,7 @@ self.addEventListener("install", event => {
 });
 
 self.addEventListener("activate", event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("tetrad") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 function cacheAndRefresh(request, response) {
