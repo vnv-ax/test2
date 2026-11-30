@@ -1,0 +1,9 @@
+C:\AI\Z\0\wrapper\Vault.Core\bin\Release\net9.0\Vault.Core.deps.json
+C:\AI\Z\0\wrapper\Vault.Core\bin\Release\net9.0\Vault.Core.dll
+C:\AI\Z\0\wrapper\Vault.Core\obj\Release\net9.0\Vault.Core.GeneratedMSBuildEditorConfig.editorconfig
+C:\AI\Z\0\wrapper\Vault.Core\obj\Release\net9.0\Vault.Core.AssemblyInfoInputs.cache
+C:\AI\Z\0\wrapper\Vault.Core\obj\Release\net9.0\Vault.Core.AssemblyInfo.cs
+C:\AI\Z\0\wrapper\Vault.Core\obj\Release\net9.0\Vault.Core.csproj.CoreCompileInputs.cache
+C:\AI\Z\0\wrapper\Vault.Core\obj\Release\net9.0\Vault.Core.dll
+C:\AI\Z\0\wrapper\Vault.Core\obj\Release\net9.0\refint\Vault.Core.dll
+C:\AI\Z\0\wrapper\Vault.Core\obj\Release\net9.0\ref\Vault.Core.dll
