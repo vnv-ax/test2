@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ru" class="js">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>T</title>
+    <meta name="description" content="T. Цифровое убежище от гуглов, эплов, ии и прочих микрософтов">
+    <meta name="color-scheme" content="light dark">
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+
+<link rel="manifest" href="manifest.json">
+
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+
+<meta name="theme-color" content="#D6BFA3" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1E293B" media="(prefers-color-scheme: dark)">
+
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<meta property="og:type" content="website">
+    <meta property="og:title" content="T">
+    <meta property="og:description" content="Цифровое убежище от гуглов, эплов, яндексов и прочих микрософтов. Всё локально, без сервера.">
+    <meta property="og:image" content="https://t.wf.md/icons/icon-512.png">
+    <meta property="og:locale" content="ru_RU">
+
+<script src="js/theme-boot.js"></script>
+    <link rel="stylesheet" href="css/fonts.css">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/Literata-var-normal-cyrillic.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/YesevaOne-normal-400-cyrillic.woff2">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/gost.css">
+    <link rel="apple-touch-icon" href="icons/apple-icon-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-2064-2752.jpg" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-2752-2064.jpg" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-2048-2732.jpg" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-2732-2048.jpg" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-1668-2420.jpg" media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-2420-1668.jpg" media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-1668-2388.jpg" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-2388-1668.jpg" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-1668-2224.jpg" media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-2224-1668.jpg" media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-1536-2048.jpg" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-2048-1536.jpg" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-1640-2360.jpg" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-2360-1640.jpg" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-1620-2160.jpg" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-2160-1620.jpg" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-1488-2266.jpg" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-2266-1488.jpg" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-1320-2868.jpg" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-2868-1320.jpg" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-1206-2622.jpg" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-2622-1206.jpg" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-1260-2736.jpg" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-2736-1260.jpg" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-1290-2796.jpg" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-2796-1290.jpg" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-1179-2556.jpg" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-2556-1179.jpg" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-1170-2532.jpg" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-2532-1170.jpg" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-1284-2778.jpg" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-2778-1284.jpg" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-1080-2340.jpg" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-2340-1080.jpg" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-1242-2688.jpg" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-2688-1242.jpg" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-1125-2436.jpg" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-2436-1125.jpg" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-828-1792.jpg" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-1792-828.jpg" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-1242-2208.jpg" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-2208-1242.jpg" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-750-1334.jpg" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-1334-750.jpg" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-640-1136.jpg" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="icons/apple-splash-1136-640.jpg" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  </head>
+  <body>
+    <noscript>
+      <div class="noscript-note">
+        «T» работает прямо в браузере — для этого нужен JavaScript.
+        Включите его и обновите страницу.
+      </div>
+    </noscript>
+    <div class="app" id="app" data-room="office">
+      <nav class="spine" id="spine" aria-label="Комнаты кабинета">
+        <div class="spine-doors" role="group" aria-label="Комнаты">
+          <button type="button" class="door" data-tab="office" data-tip="Работа с текстом">
+            <span class="door-ico" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-32 0 512 512" fill="currentColor" aria-hidden="true"><path d="M448 48v32a16 16 0 0 1-16 16h-48v368a16 16 0 0 1-16 16h-32a16 16 0 0 1-16-16V96h-32v368a16 16 0 0 1-16 16h-32a16 16 0 0 1-16-16V352h-32a160 160 0 0 1 0-320h240a16 16 0 0 1 16 16z"></path></svg>
+            </span>
+          </button>
+          <button type="button" class="door" data-tab="scan" data-tip="Документы">
+            <span class="door-ico" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path d="M320 336c0 8.84-7.16 16-16 16h-96c-8.84 0-16-7.16-16-16v-48H0v144c0 25.6 22.4 48 48 48h416c25.6 0 48-22.4 48-48V288H320v48zm144-208h-80V80c0-25.6-22.4-48-48-48H176c-25.6 0-48 22.4-48 48v48H48c-25.6 0-48 22.4-48 48v80h512v-80c0-25.6-22.4-48-48-48zm-144 0H192V96h128v32z"></path></svg>
+            </span>
+          </button>
+        </div>
+        <div class="spine-spacer"></div>
+        <button type="button" class="door door-foot" id="btnCharity" data-tip="Информация о приложении">
+          <span class="door-name">Автор</span>
+        </button>
+      </nav>
+      <div class="sb-backdrop" id="sbBackdrop" hidden=""></div>
+      <div class="workspace">
+        <header class="crown">
+          <button type="button" class="crown-btn" id="btnSidebar" aria-label="Стена" data-tip="Спрятать/показать">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path d="M377.941 169.941V216H134.059v-46.059c0-21.382-25.851-32.09-40.971-16.971L7.029 239.029c-9.373 9.373-9.373 24.568 0 33.941l86.059 86.059c15.119 15.119 40.971 4.411 40.971-16.971V296h243.882v46.059c0 21.382 25.851 32.09 40.971 16.971l86.059-86.059c9.373-9.373 9.373-24.568 0-33.941l-86.059-86.059c-15.119-15.12-40.971-4.412-40.971 16.97z"></path></svg>
+          </button>
+          <div class="menu-wrap crown-shades">
+            <div id="shadeMenu" class="pop-shade" hidden="">
+              <div id="shadeGrid" class="shade-grid"></div>
+            </div>
+          </div>
+          <div class="crown-spacer"></div>
+          <div class="clock" id="clock">
+            <b class="clock-time" id="clockTime">--:--</b>
+            <span class="clock-sub"><i id="clockWd">—</i><i class="clock-dot" aria-hidden="true">·</i><i id="clockDt">—</i></span>
+          </div>
+          <div class="menu-wrap">
+            <button type="button" class="crown-btn" id="opsBtn" aria-label="Все операции" data-tip="Операции">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="-96 0 512 512" fill="currentColor" aria-hidden="true"><path d="M302.189 329.126H196.105l55.831 135.993c3.889 9.428-.555 19.999-9.444 23.999l-49.165 21.427c-9.165 4-19.443-.571-23.332-9.714l-53.053-129.136-86.664 89.138C18.729 472.71 0 463.554 0 447.977V18.299C0 1.899 19.921-6.096 30.277 5.443l284.412 292.542c11.472 11.179 3.007 31.141-12.5 31.141z"></path></svg>
+            </button>
+            <div id="opsMenu" class="pop pop-ops" hidden="">
+              <p class="pop-label">Действия</p>
+              <button type="button" class="pop-item" data-action="exit">Выход</button>
+              <button type="button" class="pop-item" data-action="savedoc">Записать</button>
+              <button type="button" class="pop-item" data-action="print">Печать</button>
+              <button type="button" class="pop-item" data-action="export">Выгрузить…</button>
+              <div id="exportFormats" class="pop-sub" hidden="">
+                <button type="button" class="pop-item pop-subitem" data-format="txt">Текст · .txt</button>
+                <button type="button" class="pop-item pop-subitem" data-format="docx">Word · .docx</button>
+                <button type="button" class="pop-item pop-subitem" data-format="pdf">PDF · .pdf</button>
+                <button type="button" class="pop-item pop-subitem" data-format="md">Markdown · .md</button>
+              </div>
+              <button type="button" class="pop-item" data-action="snaps">Восстановление</button>
+              <button type="button" class="pop-item" data-action="controls">Управление</button>
+              <div id="opsList"></div>
+            </div>
+          </div>
+        </header>
+        <div class="roomzone">
+          <section id="office" data-section="" class="room">
+            <div class="desk">
+              <article class="sheet" aria-label="Лист с текстом">
+                <div class="sheet-scroll scrolly" id="editorScroll">
+                  <div id="editor" aria-label="Текст" role="textbox" aria-multiline="true"></div>
+                </div>
+              </article>
+            </div>
+          </section>
+          <section id="scan" data-section="" hidden="" class="room">
+            <div class="desk desk-scan">
+              <article class="paper paper-intake">
+                <header class="paper-head">
+                  <h2 class="paper-title">Документы</h2>
+                  <span class="paper-note">PDF · JPG · PNG · WEBP</span>
+                </header>
+                <div class="paper-body scrolly">
+                  <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Загрузить файл">
+                    <div class="dz-star" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 4.5v9"></path>
+                        <path d="m8.2 10.2 3.8 3.8 3.8-3.8"></path>
+                        <path d="M5.5 19.5h13"></path>
+                      </svg>
+                    </div>
+                    <p class="dz-title"></p>
+                    <p class="dz-hint"><kbd>Контроль+м</kbd></p>
+                    <input type="file" id="fileInput" accept="image/*,.pdf,application/pdf" hidden="">
+                  </div>
+                  <div class="scan-controls">
+                    <label class="check">
+                      <span class="sub-note">Язык:</span>
+                      <select id="langSelect" class="select">
+                        <option value="ru">Русский</option>
+                        <option value="en">Английский</option>
+                        <option value="multi">Другой</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div id="previewWrap" class="preview-wrap" hidden="">
+                    <img id="previewImg" alt="Загруженное изображение">
+                  </div>
+                  <div id="ocrStatus" class="status-line" hidden=""></div>
+                  <div id="dlProgress" class="progress" hidden="">
+                    <div class="progress-bar" id="dlBar"></div>
+                    <span class="progress-text" id="dlText"></span>
+                  </div>
+                </div>
+              </article>
+              <article class="paper paper-out">
+                <header class="paper-head">
+                  <h2 class="paper-title">Распознанный текст</h2>
+                  <div class="paper-tools">
+                    <button id="btnOcrToOffice" type="button" class="chip-btn" data-tip="Передать в кабинет">→ В редактор</button>
+                    <button id="btnOcrCopy" type="button" class="chip-btn" data-tip="Скопировать">Скопировать</button>
+                    <button id="btnOcrDownload" type="button" class="chip-btn" data-tip="Скачать файлом">Скачать</button>
+                  </div>
+                </header>
+                <div class="paper-fill">
+                  <textarea id="ocrResult" class="note-area scrolly" spellcheck="false" placeholder="Здесь появится распознанный текст…" readonly=""></textarea>
+                </div>
+                <footer class="paper-foot">
+                  <span class="paper-note" id="ocrMeta">ДВИЖОК НЕ ЗАПУЩЕН</span>
+                  <span class="paper-spacer"></span>
+                  <button id="btnOcrClear" type="button" class="chip-btn">Очистить</button>
+                </footer>
+              </article>
+              <article class="paper paper-gost">
+                <header class="paper-head">
+                  <h2 class="paper-title">Подготовка документа</h2>
+                  <span class="paper-note">ГОСТ Р 7.0.97-2025</span>
+                </header>
+                <div class="paper-fill">
+                  <textarea id="prepText" class="note-area scrolly" spellcheck="true" placeholder="Введите или вставьте только содержание документа"></textarea>
+                </div>
+                <footer class="paper-foot">
+                  <span class="paper-note" id="prepSaveInfo">ЧЕРНОВИК СОХРАНИТСЯ САМ</span>
+                  <span class="paper-spacer"></span>
+                  <button id="btnPrepClear" type="button" class="chip-btn">Очистить</button>
+                  <button type="button" class="gost-btn" data-gost-open>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l6 6v14H6zM14 3.5V9h5.5M9 13h6v1.5H9zM9 16h6v1.5H9z"/></svg>
+                    В конструктор
+                  </button>
+                </footer>
+              </article>
+            </div>
+          </section>
+          <aside class="margin" id="margin" aria-label="Закладки с инструментами">
+            <div class="pins" role="group" aria-label="Инструменты">
+              <button type="button" class="pin" data-slip="plan" data-tip="План" aria-label="План">
+                <span class="pin-ico" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path d="M16 128h416c8.84 0 16-7.16 16-16V48c0-8.84-7.16-16-16-16H16C7.16 32 0 39.16 0 48v64c0 8.84 7.16 16 16 16zm480 80H80c-8.84 0-16 7.16-16 16v64c0 8.84 7.16 16 16 16h416c8.84 0 16-7.16 16-16v-64c0-8.84-7.16-16-16-16zm-64 176H16c-8.84 0-16 7.16-16 16v64c0 8.84 7.16 16 16 16h416c8.84 0 16-7.16 16-16v-64c0-8.84-7.16-16-16-16z"></path></svg>
+                </span>
+              </button>
+              <button type="button" class="pin" data-slip="boxes" data-tip="Записи" aria-label="Записи">
+                <span class="pin-ico" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path d="M32 448c0 17.7 14.3 32 32 32h384c17.7 0 32-14.3 32-32V160H32v288zm160-212c0-6.6 5.4-12 12-12h104c6.6 0 12 5.4 12 12v8c0 6.6-5.4 12-12 12H204c-6.6 0-12-5.4-12-12v-8zM480 32H32C14.3 32 0 46.3 0 64v48c0 8.8 7.2 16 16 16h480c8.8 0 16-7.2 16-16V64c0-17.7-14.3-32-32-32z"></path></svg>
+                </span>
+              </button>
+              <button type="button" class="pin" data-slip="voice" data-tip="Диктовка" aria-label="Диктовка">
+                <span class="pin-ico" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 0 512 512" fill="currentColor" aria-hidden="true"><path d="M336 192h-16c-8.84 0-16 7.16-16 16v48c0 74.8-64.49 134.82-140.79 127.38C96.71 376.89 48 317.11 48 250.3V208c0-8.84-7.16-16-16-16H16c-8.84 0-16 7.16-16 16v40.16c0 89.64 63.97 169.55 152 181.69V464H96c-8.84 0-16 7.16-16 16v16c0 8.84 7.16 16 16 16h160c8.84 0 16-7.16 16-16v-16c0-8.84-7.16-16-16-16h-56v-33.77C285.71 418.47 352 344.9 352 256v-48c0-8.84-7.16-16-16-16zM176 352c53.02 0 96-42.98 96-96h-85.33c-5.89 0-10.67-3.58-10.67-8v-16c0-4.42 4.78-8 10.67-8H272v-32h-85.33c-5.89 0-10.67-3.58-10.67-8v-16c0-4.42 4.78-8 10.67-8H272v-32h-85.33c-5.89 0-10.67-3.58-10.67-8v-16c0-4.42 4.78-8 10.67-8H272c0-53.02-42.98-96-96-96S80 42.98 80 96v160c0 53.02 42.98 96 96 96z"></path></svg>
+                </span>
+              </button>
+              <button type="button" class="pin" data-slip="info" data-tip="Инфо" aria-label="Инфо">
+                <span class="pin-ico" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -32 576 576" fill="currentColor" aria-hidden="true"><path d="M574.1 280.37L528.75 98.66c-5.91-23.7-21.59-44.05-43-55.81-21.44-11.73-46.97-14.11-70.19-6.33l-15.25 5.08c-8.39 2.79-12.92 11.86-10.12 20.24l5.06 15.18c2.79 8.38 11.85 12.91 20.23 10.12l13.18-4.39c10.87-3.62 23-3.57 33.16 1.73 10.29 5.37 17.57 14.56 20.37 25.82l38.46 153.82c-22.19-6.81-49.79-12.46-81.2-12.46-34.77 0-73.98 7.02-114.85 26.74h-73.18c-40.87-19.74-80.08-26.75-114.86-26.75-31.42 0-59.02 5.65-81.21 12.46l38.46-153.83c2.79-11.25 10.09-20.45 20.38-25.81 10.16-5.3 22.28-5.35 33.15-1.73l13.17 4.39c8.38 2.79 17.44-1.74 20.23-10.12l5.06-15.18c2.8-8.38-1.73-17.45-10.12-20.24l-15.25-5.08c-23.22-7.78-48.75-5.41-70.19 6.33-21.41 11.77-37.09 32.11-43 55.8L1.9 280.37A64.218 64.218 0 0 0 0 295.86v70.25C0 429.01 51.58 480 115.2 480h37.12c60.28 0 110.37-45.94 114.88-105.37l2.93-38.63h35.75l2.93 38.63C313.31 434.06 363.4 480 423.68 480h37.12c63.62 0 115.2-50.99 115.2-113.88v-70.25c0-5.23-.64-10.43-1.9-15.5zm-370.72 89.42c-1.97 25.91-24.4 46.21-51.06 46.21H115.2C86.97 416 64 393.62 64 366.11v-37.54c18.12-6.49 43.42-12.92 72.58-12.92 23.86 0 47.26 4.33 69.93 12.92l-3.13 41.22zM512 366.12c0 27.51-22.97 49.88-51.2 49.88h-37.12c-26.67 0-49.1-20.3-51.06-46.21l-3.13-41.22c22.67-8.59 46.08-12.92 69.95-12.92 29.12 0 54.43 6.44 72.55 12.93v37.54z"></path></svg>
+                </span>
+              </button>
+            </div>
+            <div class="slips">
+              <section class="slip" id="slip-info" hidden="">
+                <header class="slip-head">
+                  <h2 class="slip-title">Инфо</h2>
+                  <div class="slip-tools">
+                    <div class="seg" role="group" aria-label="Режим статистики">
+                      <button type="button" class="seg-btn active" id="statsModeFull">Полная</button>
+                      <button type="button" class="seg-btn" id="statsModeBrief">Краткая</button>
+                    </div>
+                    <div class="menu-wrap">
+                      <button type="button" class="chip-btn" id="statsPick" data-tip="Выбрать три показателя" hidden="">выбор…</button>
+                      <div id="statsPop" class="pop pop-stats" hidden=""></div>
+                    </div>
+                  </div>
+                </header>
+                <div class="slip-body">
+                  <span class="box-label">Документ</span>
+                  <div class="stat-grid">
+                    <span class="stat" data-k="stChars" data-tip="Символы"><b id="stChars">0</b><i>символы</i></span>
+                    <span class="stat" data-k="stCharsNS" data-tip="Символы без пробелов"><b id="stCharsNS">0</b><i>без пробелов</i></span>
+                    <span class="stat" data-k="stWords" data-tip="Слова"><b id="stWords">0</b><i>слова</i></span>
+                    <span class="stat" data-k="stSent" data-tip="Предложения"><b id="stSent">0</b><i>предложения</i></span>
+                    <span class="stat" data-k="stLines" data-tip="Строки"><b id="stLines">0</b><i>строки</i></span>
+                    <span class="stat" data-k="stUnique" data-tip="Уникальные слова"><b id="stUnique">0</b><i>уникальные</i></span>
+                    <span class="stat" data-k="stRead" data-tip="Время чтения, мин"><b id="stRead">0</b><i>чтение, мин</i></span>
+                    <span class="stat" data-k="stSpeak" data-tip="Время речи, мин"><b id="stSpeak">0</b><i>речь, мин</i></span>
+                    <span class="stat" data-k="stTokens" data-tip="≈ токены для нейросетей"><b id="stTokens">0</b><i>токены</i></span>
+                  </div>
+                  <div class="info-row">
+                    <span class="box-label">Читаемость</span>
+                    <label class="check check-sm"><input type="checkbox" id="chkReadAuto" checked=""><span class="box" aria-hidden="true"></span><span>авто</span></label>
+                  </div>
+                  <p class="slip-note" id="readInfo">Оценка текста</p>
+                  <div id="readOut" class="read-line" hidden=""></div>
+                </div>
+              </section>
+              <section class="slip" id="slip-plan" hidden="">
+                <header class="slip-head">
+                  <h2 class="slip-title">План, тезисы</h2>
+                </header>
+                <div class="slip-fill">
+                  <textarea id="planText" class="note-area scrolly" spellcheck="false" placeholder="Пишите план, тезисы и заметки — они хранятся отдельно от документа"></textarea>
+                </div>
+              </section>
+              <section class="slip" id="slip-voice" hidden="">
+                <header class="slip-head">
+                  <h2 class="slip-title">Диктовка</h2>
+                  <div class="slip-tools">
+                    <button id="btnDictToOffice" type="button" class="chip-btn" data-tip="Передать в кабинет">→ В кабинет</button>
+                    <button id="btnDictCopy" type="button" class="chip-btn" data-tip="Скопировать">Скопировать</button>
+                    <button id="btnDictClear" type="button" class="chip-btn" data-tip="Очистить">Очистить</button>
+                  </div>
+                </header>
+                <div class="slip-body slip-voice-body">
+                  <div class="rec-row">
+                    <button id="btnRecord" type="button" class="rec-btn" aria-label="Начать диктовку">
+                      <span class="rec-dot" aria-hidden="true"></span>
+                      <span id="recLabel">Запись</span>
+                    </button>
+                    <span id="recTimer" class="rec-timer">00:00</span>
+                    <div class="vu" aria-hidden="true">
+                      <div class="vu-bar" id="vuBar"></div>
+                    </div>
+                  </div>
+                  <p class="rec-hint" id="recHint">Загрузите локальную модель.</p>
+                  <div class="slip-fill">
+                    <textarea id="dictText" class="note-area scrolly" spellcheck="false" placeholder="Здесь появится расшифровка речи"></textarea>
+                  </div>
+                  <div class="check-row">
+                    <label class="check"><input type="checkbox" id="chkAppend"><span class="box" aria-hidden="true"></span><span>Дописывать</span></label>
+                    <label class="check"><input type="checkbox" id="chkSentences" checked=""><span class="box" aria-hidden="true"></span><span>Оформлять предложения</span></label>
+                  </div>
+                  <div id="modelBlock" class="model-block">
+                    <div class="row-between">
+                      <span id="modelStatus" class="slip-note">Модель GigaAM не загружена (~225 МБ, один раз)</span>
+                      <span class="row-btns">
+                    <button id="btnLoadModel" type="button" class="btn btn-primary btn-sm">Загрузить</button>
+                    <button id="btnDeleteModel" type="button" class="btn btn-ghost btn-sm" hidden="">Удалить из кэша</button>
+                  </span>
+                    </div>
+                    <div id="modelProgress" class="progress" hidden="">
+                      <div class="progress-bar" id="modelBar"></div>
+                      <span class="progress-text" id="modelText"></span>
+                    </div>
+                  </div>
+                </div>
+                <footer class="slip-foot">
+                  <span class="slip-note" id="dictStatus">Движок: GigaAM (локально)</span>
+                </footer>
+              </section>
+              <section class="slip" id="slip-boxes" hidden="">
+                <header class="slip-head">
+                  <h2 class="slip-title">Ящик</h2>
+                  <div class="doc-sort" role="group" aria-label="Сортировка">
+                    <button type="button" class="sort-btn" id="docSortName" aria-label="По имени" data-tip="По имени">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 16 9 6l4 10"></path>
+                        <path d="M6.4 13h5.2"></path>
+                        <path d="M17 6v12m0 0-3-3m3 3 3-3"></path>
+                      </svg>
+                    </button>
+                    <button type="button" class="sort-btn" id="docSortDate" aria-label="По дате" data-tip="По дате">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="4" y="5" width="16" height="15" rx="1.5"></rect>
+                        <path d="M4 9h16M8 3v4M16 3v4"></path>
+                      </svg>
+                    </button>
+                    <button type="button" class="sort-btn" id="docSortCustom" aria-label="Свой порядок" data-tip="Свой порядок — перетаскивайте">
+                      <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+                        <circle cx="9" cy="6" r="1.3"></circle>
+                        <circle cx="15" cy="6" r="1.3"></circle>
+                        <circle cx="9" cy="12" r="1.3"></circle>
+                        <circle cx="15" cy="12" r="1.3"></circle>
+                        <circle cx="9" cy="18" r="1.3"></circle>
+                        <circle cx="15" cy="18" r="1.3"></circle>
+                      </svg>
+                    </button>
+                  </div>
+                  <span class="slip-note" id="boxDocsNote">\data\drawer</span>
+                </header>
+                <div class="slip-body slip-boxes-body">
+                  <div id="boxDocsList" class="docs-list"></div>
+                  <p class="slip-note" id="boxDocsEmpty" hidden="">Ничего нет</p>
+                </div>
+              </section>
+            </div>
+          </aside>
+        </div>
+        <footer class="plinth">
+          <span class="plinth-spacer"></span>
+          <div class="plinth-tools" role="toolbar" aria-label="Форматирование">
+            <span class="plinth-left">
+          <span class="plinth-cell" id="liveCount">0 / 0</span>
+          <button type="button" class="plinth-arrow" data-fmt="undo" data-tip="Отменить · Контроль+я" aria-label="Отменить">
+            <svg viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 6H5.2"></path>
+              <path d="m8.4 2.8-3.2 3.2 3.2 3.2"></path>
+            </svg>
+          </button>
+          <button type="button" class="plinth-arrow" data-fmt="redo" data-tip="Вернуть · Контроль+н" aria-label="Вернуть">
+            <svg viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 6h9.8"></path>
+              <path d="m7.6 2.8 3.2 3.2-3.2 3.2"></path>
+            </svg>
+          </button>
+            </span>
+            <button type="button" class="bubble-btn bb-b" data-fmt="bold" data-tip="Полужирный · Контроль+и"><span>Ж</span></button>
+            <button type="button" class="bubble-btn bb-i" data-fmt="italic" data-tip="Курсивный · Контроль+л"><span>К</span></button>
+            <button type="button" class="bubble-btn bb-u" data-fmt="underline" data-tip="Подчёркнутый · Контроль+г"><span>Ч</span></button>
+            <button type="button" class="bubble-btn bb-h" data-fmt="hilite" data-tip="Маркер · Контроль+↑"><span class="bb-mark">М</span></button>
+            <button type="button" class="bubble-btn bb-bm" id="btnBookmark" data-tip="Закладка и комментарий"><span class="bb-bm-glyph" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M168 32H88A24 24 0 0 0 64 56V224a8 8 0 0 0 12.24 6.78L128 199.42l51.77 31.36A8 8 0 0 0 192 224V56A24 24 0 0 0 168 32Zm8 177.11-43.76-26.53a8 8 0 0 0-8.23 0L80 209.11V56a8 8 0 0 1 8-8h80a8 8 0 0 1 8 8Z"></path></svg>
+            </span></button>
+            <span class="bubble-sep" aria-hidden="true"></span>
+            <button type="button" class="bubble-btn bb-size" data-fmt="sizeDown" data-tip="Кегль меньше · Контроль−"><span class="glyph">−</span></button>
+            <button type="button" class="bubble-btn bb-size" data-fmt="sizeUp" data-tip="Кегль больше · Контроль+"><span class="glyph">＋</span></button>
+            <span class="bubble-sep" aria-hidden="true"></span>
+            <button type="button" class="bubble-btn bb-para" data-fmt="p" data-tip="Абзац · Контроль+0"><span>Аа</span></button>
+            <button type="button" class="bubble-btn bb-h2" data-fmt="h2" data-tip="Подзаголовок верхний · Контроль+1"><span>П1</span></button>
+            <button type="button" class="bubble-btn bb-h3" data-fmt="h3" data-tip="Подзаголовок нижний · Контроль+2"><span>П2</span></button>
+            <span class="bubble-sep" aria-hidden="true"></span>
+            <div class="rn-ui" role="group" aria-label="Рукописные пометки">
+              <div class="rn-select menu-wrap">
+                <button type="button" class="rn-type-btn" id="rnTypeBtn" aria-haspopup="listbox" aria-expanded="false" data-tip="Альтернативный+выделение">
+                  <span class="rn-type-label" id="rnTypeLabel">Подчеркнуть</span>
+                  <svg class="rn-caret" viewBox="0 0 8 6" aria-hidden="true">
+                    <path d="M1 1.5 4 4.5 7 1.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"></path>
+                  </svg>
+                </button>
+                <div class="pop rn-pop" id="rnTypePop" role="listbox" aria-label="Вид пометки" hidden=""></div>
+              </div>
+              <div class="rn-select menu-wrap">
+                <button type="button" class="rn-color-btn" id="rnColorBtn" aria-haspopup="listbox" aria-expanded="false" data-tip="Цвет пометки">
+                  <span class="rn-cdot" aria-hidden="true"></span>
+                  <svg class="rn-caret" viewBox="0 0 8 6" aria-hidden="true">
+                    <path d="M1 1.5 4 4.5 7 1.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"></path>
+                  </svg>
+                </button>
+                <div class="pop rn-pop" id="rnColorPop" role="listbox" aria-label="Цвет пометки" hidden=""></div>
+              </div>
+              <button type="button" class="bubble-btn rn-clear" id="btnMarksClear" aria-label="Убрать все пометки" data-tip="Убрать все пометки">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                  <path d="m4 4 8 8"></path>
+                  <path d="m12 4-8 8"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="zoom-wrap menu-wrap">
+            <button type="button" class="zoom-btn" id="zoomBtn" data-tip="Масштаб интерфейса">100%</button>
+            <div id="zoomPop" class="pop zoom-pop" hidden="">
+              <button type="button" class="pop-item" data-zoom="-">Меньше · −5%</button>
+              <button type="button" class="pop-item" data-zoom="+">Больше · +5%</button>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+    <div id="modalOverlay" class="modal-overlay" hidden="">
+      <div class="modal-card" role="dialog" aria-modal="true" tabindex="-1">
+        <div class="modal-head">
+          <b id="modalTitle">Окно</b>
+        </div>
+        <div id="modalBody" class="modal-body"></div>
+      </div>
+    </div>
+
+    <div id="lock" class="lock">
+      <h1 class="lock-greet" id="lockGreet">…</h1>
+      <p class="lock-note" id="lockNote"></p>
+      <p class="lock-note" id="lockPw" hidden=""></p>
+      <input id="lockPass" class="lock-pass" type="text" autocomplete="new-password" spellcheck="false" aria-label="Пароль">
+    </div>
+
+<script src="lib/tiptap/tiptap.bundle.js"></script>
+    <script src="lib/rough-notation/rough-notation.iife.js"></script>
+    <script type="module" src="js/common.js"></script>
+    <script type="module" src="js/handmarks.js"></script>
+    <script type="module" src="js/editor.js"></script>
+    <script type="module" src="js/ocr.js"></script>
+    <script type="module" src="js/dictate.js"></script>
+    <script type="module" src="js/features.js"></script>
+    <script type="module" src="js/gost.js"></script>
+  </body>
+</html>
