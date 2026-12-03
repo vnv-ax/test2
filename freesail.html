@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Меркурий — Полигон</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./libs/three.module.min.js",
+      "three/addons/": "./libs/",
+      "cannon-es": "./libs/cannon-es.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="hud"></div>
+
+  <script type="module">
+    import { Game } from './js/game.js';
+
+    // ============ ПОЛИГОН (свободное плавание) ============
+    // Море без берегов и противников — испытание ходовых качеств,
+    // ветра, волн и залпов «Меркурия».
+
+    const game = new Game(document.getElementById('app'));
+    const hud = game.hud;
+
+    const player = game.makePlayerBrig(2000, 2000, -70 * Math.PI / 180);
+    game.rig.setTarget(player);
+
+    game.hud.setMissionText('Полигон: свободное плавание. Испытайте бриг под парусами.');
+    game.hud.showBriefing(`
+      <div class="panel">
+        <h2>Полигон</h2>
+        <p style="max-width:560px; line-height:1.7; text-align:left;">
+          Открытое море, свежий юго-западный ветер.<br><br>
+          Проверьте ходовые качества брига на разных курсах к ветру:
+          бейдевинд, галфвинд, бакштаг и фордевинд.
+          Клавиша <b>Пробел</b> — залп для проверки орудий (цель не нужна).
+        </p>
+      </div>`, () => {
+      game.audio.init(); game.audio.resume();
+    });
+
+    game.expose();
+    game.loop();
+  </script>
+</body>
+</html>

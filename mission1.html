@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Меркурий — Миссия 1: Почтовый рейс</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./libs/three.module.min.js",
+      "three/addons/": "./libs/",
+      "cannon-es": "./libs/cannon-es.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="hud"></div>
+
+  <script type="module">
+    import { Game } from './js/game.js';
+    import { Mission } from './js/mission.js';
+    import { Port } from './js/port.js';
+    import { CONFIG, KNOT } from './js/config.js';
+
+    // ============ МИССИЯ 1: ПОЧТОВЫЙ РЕЙС ============
+    // Май 1829. Бриг «Меркурий» должен доставить депешу
+    // из Севастополя в Одессу. В море — турецкий фрегат «Идалие».
+
+    const game = new Game(document.getElementById('app'));
+    const hud = game.hud;
+
+    // ---- стартовая и целевая точки ----
+    const START = { x: 500, z: 3400 };   // Севастополь (юг карты)
+    const DEST = { x: 2600, z: 600 };    // Одесса (северо-восток)
+    const ENEMY_SPAWN = { x: 1500, z: 1900 };
+
+    // порт-отправитель и порт-получатель
+    const portA = new Port(game.scene, { x: START.x + 260, z: START.z - 120 }, 'Севастополь');
+    const portB = new Port(game.scene, { x: DEST.x - 240, z: DEST.z + 120 }, 'Одесса');
+    portB.addMarker(0xff3020);
+    game.ports = [portA, portB];
+
+    // ---- игрок: бриг «Меркурий» ----
+    const player = game.makePlayerBrig(START.x, START.z, -70 * Math.PI / 180);
+    game.rig.setTarget(player);
+
+    // ---- противник: «Идалие» ----
+    game.makeEnemyFrigate(ENEMY_SPAWN.x, ENEMY_SPAWN.z, 160 * Math.PI / 180, (frg) => {
+      hud.toast('Дым на горизонте! Фрегат под османским флагом!', 4000);
+    });
+
+    // ---- миссия ----
+    const mission = new Mission(game, {
+      objective: `Доставить депешу в порт <b>Одесса</b> (красный буёк у мола).
+        При встрече с «Идалие»: прорваться или уклониться. Бой не обязателен — груз важнее.`,
+      briefing: `
+        <div class="panel">
+          <h2>Миссия 1 — Почтовый рейс</h2>
+          <p style="max-width:640px; line-height:1.7; text-align:left;">
+            <b>14 мая 1829 года, приближение к Босфору.</b><br><br>
+            Бриг «Меркурий» под командой капитан-лейтенанта Казарского несёт
+            депешу Черноморского флота в Одессу. По пути возможно столкновение
+            с превосходящими силами османского флота.<br><br>
+            <b>Задача:</b> доставить депешу в порт Одесса. Фрегат «Идалие»
+            (54 орудия) крейсирует в центральной части моря.<br><br>
+            <b>Примечание вахтенного офицера:</b> ветер юго-западный, свежий.
+            Карронады брига сильны на короткой дистанции — не входите в дальний
+            артиллерийский бой, сближайтесь или уходите.
+          </p>
+        </div>`,
+      onUpdate: (dt, g, m) => {
+        const p = g.player.body.position;
+        const distB = Math.hypot(p.x - DEST.x, p.z - DEST.z);
+        const distE = g.enemy ? Math.hypot(p.x - g.enemy.body.position.x, p.z - g.enemy.body.position.z) : 9999;
+
+        // обновление текста задачи
+        if (!m._lastText || m.time % 2 < dt) {
+          let txt = `Дойти до <b>Одессы</b> — ${Math.round(distB)} м на NW.`;
+          if (g.enemy && !g.enemy.state.sunk) {
+            txt += `<br>«Идалие» в ${Math.round(distE)} м.`;
+          }
+          if (m._text !== txt) { m._text = txt; g.hud.setMissionText(txt); }
+        }
+
+        // доехал?
+        if (distB < portB.missionArriveR + 40 && p.y > -2) {
+          m.complete(`Депеша доставлена в Одессу. Выход выполнен, урон: корпус ${g.player.state.hull}/${g.player.state.hullMax}.`);
+        }
+        // погиб?
+        if (g.player.state.hull <= 0 || g.player.state.crew <= 12) {
+          m.fail('Бриг потерял ход и управляемость. Миссия провалена.');
+        }
+        // потопил «Идалие»? — бонус
+        if (g.enemy && g.enemy.state.sunk && !m._enemySunk) {
+          m._enemySunk = true;
+          g.hud.toast('«Идалие» остановился! Отличная стрельба, gentlemen!');
+        }
+      },
+    });
+    game.mission = mission;
+    mission.start();
+    game.expose();
+
+    game.loop();
+  </script>
+</body>
+</html>
