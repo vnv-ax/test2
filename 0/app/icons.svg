@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg">
-<!-- Icons: стрелки — авторские 8×8; остальное — Streamline (Mingcute Fill / Sharp / Block Free) via streamlinehq.com; text glyphs from Literata -->
-<symbol id="i-plan" viewBox="0 0 8 8"><path fill="currentColor" d="M0,7L0,0L5,5L3,5L4,7L3,8L1.5,5.5"/></symbol>
-<symbol id="i-undo" viewBox="0 0 8 8"><path fill="currentColor" d="M4,2L8,2L8,8L4,8L5,6L6,6L6,4L4,4L4,6L0,3L4,0"/></symbol>
-<symbol id="i-redo" viewBox="0 0 8 8"><path fill="currentColor" d="M4,6L0,6L0,0L4,0L3,2L2,2L2,4L4,4L4,2L8,5L4,8"/></symbol>
+<!-- Иконки ленты: fill="currentColor" — следуют за цветом темы. -->
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M1.02698 11.9929L5.26242 16.2426L6.67902 14.8308L4.85766 13.0033L22.9731 13.0012L22.9728 11.0012L4.85309 11.0033L6.6886 9.17398L5.27677 7.75739L1.02698 11.9929Z" fill="currentColor"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="M23.0677 11.9929L18.818 7.75739L17.4061 9.17398L19.2415 11.0032L0.932469 11.0012L0.932251 13.0012L19.2369 13.0032L17.4155 14.8308L18.8321 16.2426L23.0677 11.9929Z" fill="currentColor"/></symbol>
+<symbol id="i-plan" viewBox="0 0 24 24"><path d="M4.24267 7.75735L5.65688 9.17157L3.82842 11H20.1716L18.3431 9.17157L19.7573 7.75735L24 12L19.7572 16.2426L18.343 14.8284L20.1714 13H3.82845L5.65685 14.8284L4.24264 16.2426L0 12L4.24267 7.75735Z" fill="currentColor"/></symbol>
 </svg>

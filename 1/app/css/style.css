@@ -1,0 +1,1130 @@
+/* ————————————————————————————————————————————————
+   T · чистый свет
+   Стол — прохладный светло-серый. Лист — белая бумага, лежит на столе
+   и уходит вниз бесконечно. Лента и нижняя полоса — матовое стекло.
+   Заголовки — Yeseva One, текст — Literata, меню — Golos Text.
+   Движение: только плавные кривые, 0.35–0.9 с.
+   ———————————————————————————————————————————————— */
+
+@property --split { syntax: "<number>"; inherits: true; initial-value: 0 }
+
+:root{
+  --display: "Yeseva One", "Literata", Georgia, serif;
+  --serif: "Literata", Georgia, "Times New Roman", serif;
+  --sans: "Golos Text", -apple-system, "Segoe UI", sans-serif;
+
+  /* стол: прохладный светло-серый, ровный и чистый; сверху — мягкий «свет окна» */
+  --bg:
+    radial-gradient(120% 80% at 50% -20%, rgba(255,255,255,.82) 0%, rgba(255,255,255,0) 55%),
+    radial-gradient(ellipse at 48% -10%, #fbfcfe 0%, #f1f3f7 48%, #e6e9f0 100%);
+  --bg-hi: #f4f6f9;
+  --bg-lo: #e6e9f0;
+  /* лист */
+  --paper: #ffffff;
+  --paper-lo: #f6f7fa;
+  --ink: #212329;
+  --ink-2: rgba(33,35,41,.72);
+  --ink-3: rgba(33,35,41,.48);
+  --accent: #b3323e;
+  --accent-wash: rgba(179,50,62,.09);
+  --accent-soft: rgba(179,50,62,.16);
+
+  /* стекло */
+  --glass: rgba(255,255,255,.60);
+  --glass-2: rgba(255,255,255,.68);
+  --glass-edge: rgba(255,255,255,0);
+  --line: rgba(31,35,44,.13);
+  --line-soft: rgba(31,35,44,.07);
+  --hover: rgba(31,35,44,.055);
+  --sel: rgba(179,50,62,.16);
+  --mark: #f7e07e;
+  --mk-red: rgba(255, 92, 92, .38);
+  --mk-amber: rgba(255, 176, 32, .42);
+  --mk-green: rgba(67, 209, 124, .36);
+  --mk-blue: rgba(77, 163, 255, .36);
+  --mk-lilac: rgba(196, 139, 255, .36);
+  --wave: rgba(179,50,62,.52);
+  --scroll: rgba(31,35,44,.20);
+  /* Цвет всех «мягких» теней интерфейса (rgb-триплет): прохладный графит, без желтизны. */
+  --shadow-ink: 36 41 54;
+  /* Тень листа — многослойная, как у окон macOS: контактная, средняя и широкая
+     рассеянная; сверху — блик света на кромке бумаги. */
+  /* Тень листа — вниз и вниз; разброс вбок не больше запаса панели (--bleed),
+     иначе широкий слой обрезается краем панели и даёт полосы по бокам листа. */
+  --sheet-shadow:
+    inset 0 1px 0 rgba(255,255,255,.9),
+    0 0 0 .5px rgba(36,41,54,.10),
+    0 1px 2px rgba(36,41,54,.07),
+    0 6px 14px -6px rgba(36,41,54,.10),
+    0 18px 32px -14px rgba(36,41,54,.20);
+  --paper-light: inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 1px rgba(255,255,255,.55);
+  --grain-op: .15; --sheet-tex: .06; --grain-blend: multiply;
+  --veil: rgba(25,29,38,.20);
+  /* стекло ленты, шторок, плашек и накидки перетаскивания — своё у каждой темы */
+  --ribbon-bg: rgba(255,255,255,.60);
+  --tray-bg: rgba(255,255,255,.60);
+  --modal-bg: rgba(255,255,255,.74);
+  --drag-veil: rgba(244,246,250,.55);
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='none'/%3E%3Cpath d='M0 40L40 0M20 0l20 20M40 40l-20-20M0 20l20-20' stroke='%239aa1ad' stroke-width='.4' stroke-opacity='.26' fill='none'/%3E%3C/svg%3E");
+  --pattern-size: 40px 40px;
+    --grain: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.40 0 0 0 0 0.48 0 0 0 0.9 0'/></filter><rect width='260' height='260' filter='url(%23n)'/></svg>");
+  --cloud: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='900'><filter id='c' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.0045 .006' numOctaves='3' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.46 0 0 0 0 0.55 0 0 0 0.9 -.12'/></filter><rect width='900' height='900' filter='url(%23c)'/></svg>");
+  --fiber: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='520'><filter id='f' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.02 .55' numOctaves='2' seed='9' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.46 0 0 0 0 0.50 0 0 0 0 0.58 0 0 0 0.8 -.2'/></filter><rect width='520' height='520' filter='url(%23f)'/></svg>");
+
+  --ease: cubic-bezier(.22,.8,.24,1);
+  --ease-io: cubic-bezier(.45,.05,.25,1);
+  --rib-h: clamp(2.1rem, 3.6vh, 2.9rem);
+  --fmt-h: 3.6rem;
+  --sheet-max: 49rem;
+  --gut: clamp(.9rem, 2.6vw, 2.6rem);
+  /* шкала радиусов: четыре ступени, ничего между */
+  --r-1: .45rem;
+  --r-2: .7rem;
+  --r-3: 1.05rem;
+  --r-4: 1.4rem;
+  color-scheme: light;
+}
+
+html[data-theme="dark"]{ 
+  color-scheme: dark;
+  --bg: radial-gradient(ellipse at 50% -10%, #2c1019 0%, #230c14 48%, #19090f 100%);
+  --bg-hi: #291018;
+  --bg-lo: #19090f;
+  --paper: #260d15;
+  --paper-lo: #19080e;
+  --ink: #f3e7e5;
+  --ink-2: rgba(243,231,229,.68);
+  --ink-3: rgba(243,231,229,.46);
+  --accent: #d18a95;
+  --accent-wash: rgba(209,138,149,.15);
+  --accent-soft: rgba(209,138,149,.26);
+  --glass: rgba(35,11,19,.70);
+  --glass-2: rgba(39,13,21,.90);
+  --glass-edge: rgba(255,231,231,.11);
+  --line: rgba(243,231,229,.10);
+  --line-soft: rgba(243,231,229,.05);
+  --hover: rgba(243,231,229,.055);
+  --sel: rgba(209,138,149,.30);
+  --mark: #d9a62e;
+  --mk-red: rgba(255, 92, 92, .26);
+  --mk-amber: rgba(255, 176, 32, .28);
+  --mk-green: rgba(67, 209, 124, .24);
+  --mk-blue: rgba(77, 163, 255, .26);
+  --mk-lilac: rgba(196, 139, 255, .24);
+  --wave: rgba(209,138,149,.58);
+  --scroll: rgba(243,231,229,.20);
+  --shadow-ink: 0 0 0;
+  --sheet-shadow: inset 0 1px 0 rgba(255,235,235,.05), 0 0 0 .5px rgba(255,220,225,.055), 0 2px 4px rgba(0,0,0,.35), 0 12px 24px -8px rgba(0,0,0,.45), 0 26px 44px -18px rgba(0,0,0,.60);
+  --paper-light: inset 0 1px 0 rgba(255,235,235,.055), inset 0 0 0 1px rgba(255,235,235,.025);
+  --grain-op: .1; --sheet-tex: .06; --grain-blend: screen; --veil: rgba(0,0,0,.45);
+  --ribbon-bg: linear-gradient(180deg, rgba(41,16,24,.30), rgba(25,9,15,.16));
+  --tray-bg: rgba(41,16,24,.62);
+  --modal-bg: rgba(41,16,24,.88);
+  --drag-veil: rgba(20,8,13,.55);
+    --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='none'/%3E%3Cpath d='M0 40L40 0M20 0l20 20M40 40l-20-20M0 20l20-20' stroke='%23a86b78' stroke-width='.4' stroke-opacity='.32' fill='none'/%3E%3C/svg%3E");
+  --pattern-size: 40px 40px;
+    --grain: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 0.92 0 0 0 0 0.8 0 0 0 0.55 0'/></filter><rect width='260' height='260' filter='url(%23n)'/></svg>");
+  --cloud: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='900'><filter id='c' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.0045 .006' numOctaves='3' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 0.9 0 0 0 0 0.75 0 0 0 0.5 -.12'/></filter><rect width='900' height='900' filter='url(%23c)'/></svg>");
+  --fiber: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='520'><filter id='f' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.02 .55' numOctaves='2' seed='9' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 0.9 0 0 0 0 0.75 0 0 0 0.4 -.2'/></filter><rect width='520' height='520' filter='url(%23f)'/></svg>");
+ }
+html[data-theme="lamp"]{
+  color-scheme: dark;
+  --bg: radial-gradient(ellipse at 50% -10%, #102219 0%, #0b1a12 48%, #07110c 100%);
+  --bg-hi: #102018;
+  --bg-lo: #07110c;
+  --paper: #0d1d14;
+  --paper-lo: #09150e;
+  --ink: #eee9dc;
+  --ink-2: rgba(238,233,220,.68);
+  --ink-3: rgba(238,233,220,.46);
+  --accent: #c4a467;
+  --accent-wash: rgba(196,164,103,.15);
+  --accent-soft: rgba(196,164,103,.26);
+  --glass: rgba(17,37,26,.70);
+  --glass-2: rgba(19,39,28,.90);
+  --glass-edge: rgba(238,233,220,.10);
+  --line: rgba(238,233,220,.10);
+  --line-soft: rgba(238,233,220,.05);
+  --hover: rgba(238,233,220,.055);
+  --sel: rgba(196,164,103,.28);
+  --mark: #c6a23c;
+  --mk-red: rgba(255, 92, 92, .26);
+  --mk-amber: rgba(255, 176, 32, .28);
+  --mk-green: rgba(67, 209, 124, .24);
+  --mk-blue: rgba(77, 163, 255, .26);
+  --mk-lilac: rgba(196, 139, 255, .24);
+  --wave: rgba(196,164,103,.58);
+  --scroll: rgba(238,233,220,.20);
+  --shadow-ink: 0 0 0;
+  --sheet-shadow: inset 0 1px 0 rgba(238,233,220,.045), 0 0 0 .5px rgba(238,233,220,.05), 0 2px 4px rgba(0,0,0,.35), 0 12px 24px -8px rgba(0,0,0,.45), 0 26px 44px -18px rgba(0,0,0,.60);
+  --paper-light: inset 0 1px 0 rgba(238,233,220,.05), inset 0 0 0 1px rgba(238,233,220,.02);
+  --grain-op: .1; --sheet-tex: .06; --grain-blend: screen; --veil: rgba(0,0,0,.45);
+  --ribbon-bg: linear-gradient(180deg, rgba(16,32,24,.30), rgba(7,17,12,.16));
+  --tray-bg: rgba(16,32,24,.62);
+  --modal-bg: rgba(16,32,24,.88);
+  --drag-veil: rgba(7,17,12,.55);
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='none'/%3E%3Cpath d='M0 40L40 0M20 0l20 20M40 40l-20-20M0 20l20-20' stroke='%237c9a7f' stroke-width='.4' stroke-opacity='.32' fill='none'/%3E%3C/svg%3E");
+  --pattern-size: 40px 40px;
+  --grain: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 0.92 0 0 0 0 0.8 0 0 0 0.55 0'/></filter><rect width='260' height='260' filter='url(%23n)'/></svg>");
+  --cloud: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='900'><filter id='c' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.0045 .006' numOctaves='3' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 0.9 0 0 0 0 0.75 0 0 0 0.5 -.12'/></filter><rect width='900' height='900' filter='url(%23c)'/></svg>");
+  --fiber: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='520'><filter id='f' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.02 .55' numOctaves='2' seed='9' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 0.9 0 0 0 0 0.75 0 0 0 0.4 -.2'/></filter><rect width='520' height='520' filter='url(%23f)'/></svg>");
+}
+
+*,*::before,*::after{ box-sizing: border-box }
+html{ height: 100%; -webkit-text-size-adjust: 100% }
+body{
+  margin: 0; height: 100%; overflow: hidden;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  touch-action: manipulation;
+}
+
+/* ————— Стол ————— */
+body::before, body::after{ content: ""; position: fixed; inset: 0; pointer-events: none }
+body::before{
+  z-index: -3;
+  background: var(--bg);
+  background-size: cover;
+  background-attachment: fixed;
+}
+body::after{
+  z-index: -2;
+  background-image: var(--grain);
+  background-size: 260px 260px;
+  opacity: .07;
+  mix-blend-mode: var(--grain-blend);
+}
+
+:focus{ outline: none }
+:focus-visible{ outline: 1.5px solid var(--accent); outline-offset: 2px; border-radius: var(--r-2) }
+::selection{ background: rgba(0,120,215,.30) }
+html[data-theme="dark"] ::selection, html[data-theme="lamp"] ::selection{ background: rgba(0,120,215,.40) }
+/* ————— Прокрутка: тонкая и тихая, как в macOS; на листе и в ленте её нет — там свой указатель ————— */
+*{ scrollbar-width: thin; scrollbar-color: var(--scroll) transparent }
+button{ font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: default; -webkit-tap-highlight-color: transparent; user-select: none }
+[hidden]{ display: none !important }
+
+/* ————— Каркас ————— */
+.app{
+  position: fixed; inset: 0; --split: 0;
+  transition: --split .9s var(--ease), opacity 1.1s var(--ease), filter 1.1s var(--ease), transform 1.1s var(--ease);
+}
+.app.split{ --split: 1 }
+html.locked .app{ opacity: 0; filter: blur(16px); transform: scale(.985) }
+
+.workspace{
+  position: absolute; inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--split) * 50%);
+}
+.pane{ position: relative; min-width: 0; overflow: hidden }
+.pane-plan{
+  opacity: var(--split);
+  filter: blur(calc((1 - var(--split)) * 10px));
+}
+.pane-plan .sheet{ transform: translateX(calc((1 - var(--split)) * 46px)) }
+
+.scroller{
+  position: absolute; inset: 0;
+  overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 0 var(--gut) 2rem;
+  scrollbar-width: none;
+  scroll-behavior: auto;
+}
+.scroller::-webkit-scrollbar{ display: none }
+
+/* ————— Лист ————— */
+.sheet{
+  position: relative; isolation: isolate;
+  width: 100%; max-width: var(--sheet-max); margin: 0 auto;
+  min-height: 140vh;
+  display: flex; flex-direction: column;
+  container-type: inline-size;
+  /* левое поле уже правого: 5 % ширины листа, но не меньше 1.4rem */
+  padding: clamp(2.2rem, 7cqw, 4.6rem) clamp(1.6rem, 9cqw, 4.8rem) 8rem clamp(1.4rem, 5cqw, 3.2rem);
+  background: var(--paper);
+  border-radius: 0 0 var(--r-3) var(--r-3);
+  box-shadow: var(--sheet-shadow);
+  transition: box-shadow .6s var(--ease);
+  will-change: transform;
+}
+/* лист начинается под лентой, а не подлезает под неё */
+.scroller > .sheet{ margin-top: calc(var(--rib-h) + 1.1rem) }
+.sheet::before{
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background-image: var(--fiber);
+  background-size: 520px 520px;
+  opacity: .035;
+}
+.sheet::after{
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(90deg, rgba(0,0,0,.03), transparent 8%, transparent 92%, rgba(0,0,0,.03));
+  opacity: .5;
+}
+#editor, #planEditor{ position: relative; flex: 1; display: flex; flex-direction: column; min-width: 0 }
+
+/* ————— Типографика листа ————— */
+.ProseMirror{
+  flex: 1; outline: none; white-space: pre-wrap; word-wrap: break-word;
+  font-family: var(--serif); font-weight: 400;
+  font-size: var(--editor-fs, 20px); line-height: 1.64;   /* кегль текста: 14–30 px, Ctrl +/− */
+  font-optical-sizing: auto;
+  font-kerning: normal;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+  font-variant-numeric: lining-nums proportional-nums;
+  letter-spacing: .002em;
+  hyphens: manual; text-wrap: pretty; hanging-punctuation: first last;
+  caret-color: transparent;
+  color: var(--ink);
+}
+.ProseMirror p{ margin: 0 0 .85em }
+.ProseMirror h2, .ProseMirror h3{
+  font-family: var(--display); font-weight: 400; font-synthesis: none;
+  text-wrap: balance; letter-spacing: -.003em; color: var(--ink);
+}
+.ProseMirror h2{ font-size: 2.05em; line-height: 1.1; margin: 1.15em 0 .45em }
+.ProseMirror h3{ font-size: 1.45em; line-height: 1.2; margin: 1.2em 0 .4em }
+.ProseMirror > :first-child{ margin-top: 0 }
+.ProseMirror strong{ font-weight: 680 }
+.ProseMirror em{ font-style: italic }
+.ProseMirror u{ text-underline-offset: .17em; text-decoration-thickness: .05em; text-decoration-color: color-mix(in srgb, currentColor 70%, transparent) }
+.ProseMirror mark{
+  background: var(--mark); color: inherit;
+  padding: .04em .14em; border-radius: .28em;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+/* Цветные маркеры — полупрозрачные, как в старой версии: текст остаётся читаемым.
+   В тёмных темах краска слабее, чтобы не глушить светлый текст. */
+.ProseMirror mark[data-color="#ff5c5c"]{ background: var(--mk-red) }
+.ProseMirror mark[data-color="#ffb020"]{ background: var(--mk-amber) }
+.ProseMirror mark[data-color="#43d17c"]{ background: var(--mk-green) }
+.ProseMirror mark[data-color="#4da3ff"]{ background: var(--mk-blue) }
+.ProseMirror mark[data-color="#c48bff"]{ background: var(--mk-lilac) }
+.ProseMirror ul, .ProseMirror ol{ margin: 0 0 .95em; padding-left: 1.5em }
+.ProseMirror li{ margin: .26em 0; padding-left: .12em }
+.ProseMirror li::marker{ color: var(--accent); font-variant-numeric: lining-nums }
+.ProseMirror li > p{ margin: 0 }
+.ProseMirror blockquote{
+  margin: 1.2em 0; padding: .1em 0 .1em 1.15em;
+  border-left: 2px solid var(--accent-soft);
+  font-style: italic; color: var(--ink-2);
+}
+.ProseMirror blockquote p{ margin: 0 0 .6em }
+.ProseMirror .is-editor-empty:first-child::before{
+  content: attr(data-placeholder);
+  float: left; height: 0; pointer-events: none;
+  color: var(--ink-3); font-style: italic;
+}
+/* Ошибочное слово не подчёркивается, а чуть светится: на несколько тонов
+   бледнее кегля — глаз цепляет, но строка не рябит */
+.ProseMirror .spell-err-w{ color: color-mix(in srgb, var(--ink) 78%, var(--paper)) }
+.ProseMirror .spell-err-w::selection{ color: color-mix(in srgb, var(--ink) 78%, var(--paper)) }
+.spell-pop{ min-width: 11rem; max-width: 18rem }
+.ProseMirror-dropcursor{ color: var(--accent) }
+.ProseMirror-selectednode{ outline: none }
+
+/* появление блоков при загрузке */
+/* Запуск: пока черновик читается, текст и лента скрыты; потом их притягивает «магнит» (app.js) */
+.js .app.launching .ProseMirror > *, .js .app.launching .ribbon .rg{ visibility: hidden }
+/* Плавная каретка: свой штрих вместо системного (тот перескакивает). */
+.caret{
+  /* ниже ленты (60): каретка, как и текст, уходит под стекло, а не мигает поверх неё */
+  position: fixed; left: 0; top: 0; width: 2px; z-index: 50;
+  background: var(--ink); border-radius: 1px; pointer-events: none;
+  opacity: 0; will-change: transform;
+  transition: transform .09s cubic-bezier(.2,.7,.2,1), height .09s cubic-bezier(.2,.7,.2,1), opacity .1s linear;
+}
+.caret.on{ opacity: .9 }
+.caret.snap{ transition: none }
+.caret.blink{ animation: caretBlink 1.06s steps(1,end) infinite }
+@keyframes caretBlink{
+  0%, 49%{ opacity: .9 }
+  50%, 100%{ opacity: 0 }
+}
+
+/* ————— Слои акцентов и закладок (внутри листа, едут вместе с ним) ————— */
+.rn-overlay, .bm-overlay{ position: absolute; inset: 0; pointer-events: none; z-index: 2 }
+.rn-overlay{ mix-blend-mode: var(--rn-blend, multiply) }
+html[data-theme="dark"] .rn-overlay, html[data-theme="lamp"] .rn-overlay{ mix-blend-mode: screen }
+.rn-host, .bm-host{ position: absolute; display: block; pointer-events: none }
+.bm-host u{ position: absolute; display: block; background: var(--accent-wash); border-radius: var(--r-1) }
+.bm-host.bm-hop u{ background: color-mix(in srgb, var(--accent) 30%, var(--accent-wash)); transition: background .3s var(--ease) }
+.bm-pin{
+  position: absolute; pointer-events: auto; left: -2.1rem;
+  width: 1.5rem; height: 1.5rem; display: grid; place-items: center;
+  color: var(--accent); opacity: .55; border-radius: var(--r-1);
+  animation: pinIn .7s var(--ease) both;
+  transition: opacity .35s var(--ease), transform .45s var(--ease), background .35s;
+}
+.bm-pin:hover{ opacity: 1; transform: scale(1.14); background: var(--accent-wash) }
+.bm-pin.has-note{ opacity: .95 }
+.bm-pin svg{ width: 1rem; height: 1rem; display: block }
+@keyframes pinIn{ from{ opacity: 0; transform: scale(.6) translateY(6px); filter: blur(3px) } }
+
+/* ————————————————————————————————————————
+   Лента: прозрачная, на всю ширину, под ней блюр
+   ———————————————————————————————————————— */
+.ribbon{
+  position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+  padding-top: env(safe-area-inset-top, 0px);
+  background: transparent;
+  -webkit-backdrop-filter: blur(5px) saturate(1.2); backdrop-filter: blur(5px) saturate(1.2);
+  animation: ribIn 1.1s var(--ease) both;
+}
+/* завеса — как у readwise: отдельный слой под лентой, проявляется
+   плавно, только когда лист уезжает под меню; над пустым столом её нет */
+.ribbon::before{
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: var(--ribbon-bg);
+  box-shadow: inset 0 -1px 0 var(--glass-edge), 0 .5px 0 var(--line);
+  opacity: 0; transition: opacity .5s ease;
+  pointer-events: none;
+}
+.ribbon.veiled::before{ opacity: 1 }
+@keyframes ribIn{ from{ opacity: 0; transform: translateY(-14px); filter: blur(6px) } }
+.rib-base{ height: var(--rib-h) }
+.rib-in{
+  height: 100%; display: flex; align-items: center; gap: .3rem;
+  padding: 0 .8rem; overflow-x: auto; scrollbar-width: none;
+}
+.rib-in::-webkit-scrollbar{ display: none }
+
+/* второй ленты форматирования нет: в ленте одни словесные кнопки */
+
+.rg{ display: flex; align-items: center; gap: .15rem; padding: 0 .5rem; position: relative; flex: none }
+.rg + .rg::before, .scroll-progress + .rg::before{ content: ""; position: absolute; left: -.05rem; top: 22%; bottom: 22%; width: 1px; background: var(--line-soft) }
+.rg-end{ margin-left: auto }
+
+.rb{
+  flex: none; min-width: auto; width: auto; height: auto; padding: clamp(.28rem, 0.5vh, .5rem) clamp(.4rem, 0.7vw, .62rem);
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-1); color: var(--ink-2);
+  transition: none;
+}
+.rb[disabled]{ opacity: .35; pointer-events: none }
+
+/* текстовые кнопки ленты — шрифт меню (Golos), все заглавные */
+.rb-word{
+  font: 500 clamp(.68rem, 1.1vw, .78rem)/1 var(--sans);
+  letter-spacing: .10em; text-transform: uppercase; white-space: nowrap;
+  padding: clamp(.3rem, 0.55vh, .55rem) clamp(.6rem, 1vw, .9rem);
+}
+
+/* буквы Ж · К · М — Yeseva One; нажатая буква — ярче цветом, без фона */
+.rb-glyph{ padding: clamp(.3rem, 0.55vh, .55rem) clamp(.5rem, 0.8vw, .7rem) }
+.rb-zh{
+  display: block; line-height: 1;
+  font: 400 clamp(.92rem, 1.6vw, 1.1rem)/1 var(--display);
+  font-synthesis: weight style;
+  color: inherit;
+}
+.rb-zh-b{ font-weight: 700 }
+.rb-zh-i{ font-style: italic; font-weight: 500 }
+.rb-zh-m{
+  font-weight: 600; padding: 0 .12em;
+  background: linear-gradient(transparent 30%, var(--mark-ui, var(--mark)) 30% 82%, transparent 82%);
+}
+.rb-glyph.on{ color: var(--ink) }
+.rb-glyph.on .rb-zh-m{ background: linear-gradient(transparent 22%, var(--mark-ui, var(--mark)) 22% 90%, transparent 90%) }
+.rb-word.on{ color: var(--ink) }
+.scroll-progress{
+  --scroll-progress: 0%;
+  position: relative;
+  flex: none; width: .82rem; height: .82rem; margin: 0 .35rem 0 .1rem;
+}
+.scroll-progress::after{ content: ""; position: absolute; inset: -.42rem; border-radius: 50% }
+.scroll-progress svg{ display: block; width: 100%; height: 100%; clip-path: circle(50% at 50% 50%) }
+.scroll-track{ fill: var(--accent-wash) }
+.scroll-fill{ fill: var(--accent); clip-path: inset(0 0 calc(100% - var(--scroll-progress)) 0) }
+
+/* счётчик «знаки / слова» — без плашки, только цифры */
+.cursor-stat{
+  position: fixed; left: -999px; top: -999px; z-index: 90;
+  pointer-events: none; opacity: 0; white-space: nowrap;
+  padding: 0;
+  font: 450 .7rem/1 var(--sans); color: var(--ink-2);
+  font-variant-numeric: tabular-nums; letter-spacing: .03em;
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--paper) 80%, transparent), 0 0 6px color-mix(in srgb, var(--paper) 65%, transparent);
+  transition: opacity .14s var(--ease);
+}
+.cursor-stat.on{ opacity: 1 }
+
+/* оформление букв-кнопок */
+.rb-icon{ width: 1.08rem; height: 1.08rem; display: block; fill: currentColor; stroke: none; opacity: .8 }
+.rb-icon text{ fill: currentColor; stroke: none }
+
+.ic{ width: 1.22rem; height: 1.22rem; fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; display: block }
+.rl{ display: none }
+.gl{ height: 1.22rem; display: grid; place-items: center; font: 600 1.08rem/1 var(--serif); font-synthesis: none } .gl-i{ font-style: italic; font-weight: 500 } .gl-h2{ font: 400 .96rem/1 var(--display) } html[data-theme="dark"] .ic-moon{ display: none } html[data-theme="lamp"] .ic-moon{ display: none }
+
+#btnDict.rec{ color: var(--paper); background: var(--accent); animation: recWord 1.6s var(--ease-io) infinite }
+@keyframes recWord{ 50%{ opacity: .6 } }
+
+@media (max-width: 1240px){
+  :root{ --rib-h: clamp(1.9rem, 3.4vh, 2.6rem) }
+}
+
+/* ————— Выпадающие меню: стекло ————— */
+.drop{
+  position: fixed; z-index: 80; min-width: 13.5rem; max-width: calc(100vw - 1rem);
+  padding: .4rem; border-radius: var(--r-3);
+  background: var(--glass-2);
+  -webkit-backdrop-filter: blur(28px) saturate(1.4); backdrop-filter: blur(28px) saturate(1.4);
+  box-shadow: 0 0 0 .5px var(--line), inset 0 1px 0 var(--glass-edge), 0 2px 6px -2px rgb(var(--shadow-ink) / .08), 0 20px 44px -16px rgb(var(--shadow-ink) / .32);
+  transform-origin: top center;
+  animation: dropIn .5s var(--ease) both;
+}
+@keyframes dropIn{ from{ opacity: 0; transform: translateY(-8px) scale(.97); filter: blur(8px) } }
+.drop.out{ animation: dropOut .25s var(--ease) both }
+@keyframes dropOut{ to{ opacity: 0; transform: translateY(-4px) scale(.98); filter: blur(5px) } }
+.drop-type{
+  min-width: 0; max-width: none; padding: .25rem .65rem;
+  display: flex; align-items: center; gap: .7rem; overflow-x: auto;
+  border-radius: 0; transform-origin: left center; scrollbar-width: none;
+  animation: accentIn .35s var(--ease) both;
+}
+.drop-type::-webkit-scrollbar{ display: none }
+.drop-type.out{ animation: accentOut .2s var(--ease) both }
+@keyframes accentIn{ from{ opacity: 0; transform: translateX(-1.2rem) } }
+@keyframes accentOut{ to{ opacity: 0; transform: translateX(-.8rem) } }
+.accent-colors, .accent-types{ display: flex; align-items: center; gap: .42rem; flex: none }
+.accent-color{
+  width: .78rem; height: .78rem; flex: none; border-radius: 2px;
+  background: var(--choice); transition: transform .2s, opacity .2s;
+}
+.accent-color:not(.on){ opacity: .5 }
+.accent-color.on{ transform: scale(1.22); opacity: 1 }
+.accent-sep{ width: 1px; align-self: stretch; margin: .35rem .1rem; background: var(--line-soft); flex: none }
+.accent-type{ width: 1.45rem; height: 1.55rem; display: grid; place-items: center; border-radius: var(--r-1); color: var(--ink-2) }
+.accent-type.on, .accent-type:active{ color: var(--accent); background: var(--accent-wash) }
+.accent-symbol{ position: relative; width: 1.05rem; height: 1.05rem; display: grid; place-items: center; font: 400 .86rem/1 var(--serif) }
+/* мини-превью: каждый вид акцента рисует себя на букве «а» */
+.accent-underline::after{ content: ""; position: absolute; left: .05rem; right: .05rem; bottom: .04rem; height: 2px; border-radius: 1px; background: currentColor; transform: rotate(-1.6deg) }
+.accent-box::before{ content: ""; position: absolute; inset: .02rem .14rem; border: 1.3px solid currentColor; border-radius: .22rem; transform: rotate(-1deg) }
+.accent-circle::before{ content: ""; position: absolute; inset: -.06rem -.02rem; border: 1.3px solid currentColor; border-radius: 50%; transform: rotate(-2deg) }
+.accent-highlight{ background: color-mix(in srgb, currentColor 26%, transparent); border-radius: .16rem }
+.accent-strike-through::after{ content: ""; position: absolute; left: -.05rem; right: -.05rem; top: 52%; height: 1.5px; background: currentColor; transform: rotate(-1.4deg) }
+.accent-crossed-off::before, .accent-crossed-off::after{ content: ""; position: absolute; left: -.02rem; right: -.02rem; top: 50%; height: 1.5px; background: currentColor }
+.accent-crossed-off::before{ transform: rotate(28deg) }
+.accent-crossed-off::after{ transform: rotate(-28deg) }
+.accent-bracket::before{ content: "("; position: absolute; left: -.36rem; top: -.04rem }
+.accent-bracket::after{ content: ")"; position: absolute; right: -.36rem; top: -.04rem }
+.accent-clear{ display: flex; align-items: center; gap: .2rem; color: var(--ink-3); font-size: 1.15rem; padding: .2rem }
+.accent-clear small{ font: .62rem var(--sans) }
+.drop-cap{ padding: .55rem .7rem .4rem; font: 500 .66rem/1.3 var(--sans); letter-spacing: .13em; text-transform: uppercase; color: var(--ink-3) }
+.author-qr{ display: flex; justify-content: center; padding: .4rem 0 .8rem }
+.author-qr img{ width: min(52vw, 15rem); border-radius: var(--r-3) }
+.drop-sep{ height: 1px; margin: .3rem .5rem; background: var(--line-soft) }
+.di{
+  width: 100%; display: flex; align-items: center; gap: .7rem; text-align: left;
+  padding: .55rem .7rem; border-radius: var(--r-1);
+  font: 450 .84rem/1.2 var(--sans); color: var(--ink);
+  transition: background .3s var(--ease), color .3s var(--ease);
+}
+.di small{ margin-left: auto; font: 450 .72rem var(--sans); color: var(--ink-3); font-variant-numeric: tabular-nums }
+.di:hover{ color: var(--ink) }
+.di.on{ color: var(--accent) }
+.di .chk{ width: .9rem; flex: none; opacity: 0; color: var(--accent); transition: opacity .3s }
+.di.on .chk{ opacity: 1 }
+.di .chk svg{ width: .9rem; height: .9rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block }
+.sw{ margin-left: auto; width: 2.1rem; height: 1.25rem; border-radius: 1rem; background: var(--line); position: relative; flex: none; transition: background .4s var(--ease) }
+.sw::after{ content: ""; position: absolute; left: .15rem; top: .15rem; width: .95rem; height: .95rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(16,20,28,.26), 0 0 0 .5px rgba(16,20,28,.06); transition: transform .45s var(--ease) }
+.di[aria-checked="true"] .sw{ background: var(--accent) }
+.di[aria-checked="true"] .sw::after{ transform: translateX(.85rem) }
+.seg{ display: flex; margin: .1rem .5rem .4rem; padding: .18rem; border-radius: var(--r-2); background: var(--hover) }
+.seg button{ flex: 1; padding: .45rem .3rem; border-radius: var(--r-1); font: 500 .76rem/1 var(--sans); color: var(--ink-2); transition: background .4s var(--ease), color .4s var(--ease), box-shadow .4s }
+.seg button.on{ background: var(--paper); color: var(--ink); box-shadow: 0 .5px 0 var(--line), 0 1px 3px rgb(var(--shadow-ink) / .14) }
+.zoomrow{ display: flex; align-items: center; gap: .4rem; padding: .35rem .7rem .5rem; font: 450 .84rem var(--sans) }
+.zoomrow output{ margin-left: auto; font-variant-numeric: tabular-nums; color: var(--ink-2); min-width: 3rem; text-align: center }
+.zbtn{ width: 1.9rem; height: 1.9rem; border-radius: var(--r-1); display: grid; place-items: center; font: 500 1.05rem/1 var(--sans); color: var(--ink-2); transition: background .3s }
+.zbtn:hover{ background: var(--hover); color: var(--ink) }
+
+/* закладка: пузырь слева от метки — дата, день недели, время, комментарий, «Удалить» */
+.bm-pop{ z-index: 90; width: 17rem; padding: .85rem .85rem .7rem }
+.bm-when{
+  margin: 0 0 .55rem; padding-bottom: .45rem;
+  border-bottom: 1px solid var(--line-soft);
+  font: 500 .7rem/1.4 var(--sans); color: var(--ink-3);
+  letter-spacing: .04em;
+}
+.bm-when::first-letter{ text-transform: uppercase }
+.bm-note{
+  width: 100%; resize: none; padding: .5rem .55rem .55rem; border-radius: var(--r-2); border: 0;
+  background: color-mix(in srgb, var(--paper) 70%, transparent); color: var(--ink);
+  font: 400 .95rem/1.5 var(--serif); box-shadow: inset 0 0 0 1px var(--line-soft); transition: box-shadow .35s;
+}
+.bm-note:focus{ box-shadow: inset 0 0 0 1px var(--accent); outline: none }
+.bm-pop-tools{ display: flex; align-items: center; margin-top: .55rem }
+.bm-del{ padding: .38rem .7rem; font-size: .72rem }
+
+/* ————— Статус: диктовка и распознавание ————— */
+.live{
+  position: fixed; left: 50%; bottom: .9rem; z-index: 70;
+  transform: translateX(-50%); max-width: min(46rem, calc(100vw - 1.5rem));
+  display: flex; align-items: center; gap: .65rem; overflow: hidden;
+  padding: .55rem .6rem .55rem .95rem; border-radius: var(--r-2);
+  background: var(--glass-2);
+  -webkit-backdrop-filter: blur(30px) saturate(1.7); backdrop-filter: blur(30px) saturate(1.7);
+  box-shadow: 0 0 0 .5px var(--line), inset 0 1px 0 var(--glass-edge), 0 2px 6px -2px rgb(var(--shadow-ink) / .08), 0 18px 40px -14px rgb(var(--shadow-ink) / .40);
+  font: 450 .82rem/1.2 var(--sans); color: var(--ink);
+  animation: liveIn .7s var(--ease) both;
+}
+@keyframes liveIn{ from{ opacity: 0; transform: translate(-50%, 14px); filter: blur(8px) } }
+.live-dot{ width: .55rem; height: .55rem; border-radius: 50%; background: var(--accent); flex: none; animation: livePulse 1.5s var(--ease-io) infinite }
+@keyframes livePulse{ 0%,100%{ box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent) } 50%{ box-shadow: 0 0 0 .45rem transparent } }
+.live-tag{ font-weight: 600; flex: none; letter-spacing: .01em }
+.live-text{ color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 6rem; font-family: var(--serif); font-style: italic }
+.live-bar{ position: relative; width: 6rem; height: 3px; border-radius: 3px; overflow: hidden; background: var(--line-soft); flex: none }
+.live-bar::after{ content: ""; position: absolute; inset: 0 auto 0 0; width: 40%; border-radius: 3px; background: var(--accent); animation: sweep 1.4s var(--ease-io) infinite }
+.live-bar.fill::after{ animation: none; width: var(--p, 0%); transition: width .3s linear }
+@keyframes sweep{ from{ transform: translateX(-110%) } to{ transform: translateX(290%) } }
+.live-x{ flex: none; padding: .42rem .8rem; border-radius: var(--r-1); font: 500 .74rem var(--sans); background: var(--accent-wash); color: var(--accent); transition: background .3s }
+.live-x:hover{ background: var(--accent-soft) }
+.app.drag .pane::after{ content: "Отпустите фото — текст будет распознан"; position: absolute; inset: 1rem; z-index: 5; display: grid; place-items: center; border-radius: var(--r-3); background: var(--drag-veil); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1.5px var(--accent-soft); font: italic 400 1.35rem var(--serif); color: var(--accent); pointer-events: none }
+
+/* ————— Уведомление: под лентой ————— */
+/* уведомление — сама лента переворачивается: сверху, на шарнире у верхней
+   кромки, разворачивается планка с сообщением слева; потом так же уходит назад */
+.tip{
+  position: fixed; left: 0; top: 0; z-index: 95;
+  width: 100vw; height: calc(var(--rib-h) + env(safe-area-inset-top, 0px));
+  display: flex; align-items: center;
+  padding: env(safe-area-inset-top, 0px) 1rem 0 1.75rem;
+  border-radius: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: var(--ribbon-bg);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: inset 0 -1px 0 var(--glass-edge), 0 .5px 0 var(--line), 0 8px 22px -14px rgb(var(--shadow-ink) / .22);
+  font: 500 clamp(.68rem, 1.1vw, .78rem)/1.2 var(--sans);
+  letter-spacing: .10em; text-transform: uppercase; color: var(--ink);
+  transform-origin: 50% 0;
+  opacity: 0; pointer-events: none;
+  transform: perspective(70rem) rotateX(-88deg);
+  transition: opacity .32s var(--ease), transform .42s var(--ease);
+}
+.tip.on{ opacity: 1; transform: perspective(70rem) rotateX(0deg) }
+
+/* поиск (Ctrl+F) — та же лента, что и уведомление: сверху, на шарнире.
+   Ввод — обычным шрифтом, счётчик и переключатель — заглавными, как меню */
+.find-bar{
+  position: fixed; left: 0; top: 0; z-index: 96;
+  width: 100vw; height: calc(var(--rib-h) + env(safe-area-inset-top, 0px));
+  display: flex; align-items: center; gap: 1rem;
+  padding: env(safe-area-inset-top, 0px) 1rem 0 1.75rem;
+  background: var(--ribbon-bg);
+  -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3);
+  box-shadow: inset 0 -1px 0 var(--glass-edge), 0 .5px 0 var(--line), 0 8px 22px -14px rgb(var(--shadow-ink) / .22);
+  transform-origin: 50% 0;
+  opacity: 0; pointer-events: none;
+  transform: perspective(70rem) rotateX(-88deg);
+  transition: opacity .32s var(--ease), transform .42s var(--ease);
+}
+.find-bar.on{ opacity: 1; transform: perspective(70rem) rotateX(0deg); pointer-events: auto }
+.find-input{
+  flex: 0 1 17rem; min-width: 6rem; border: 0; background: transparent; color: var(--ink);
+  font: 450 .95rem/1.2 var(--sans); letter-spacing: .01em;
+}
+.find-input::placeholder{ color: var(--ink-3) }
+.find-input:focus{ outline: none }
+.find-count{
+  flex: none; font: 500 clamp(.68rem, 1.1vw, .78rem)/1 var(--sans);
+  letter-spacing: .10em; text-transform: uppercase; color: var(--ink-3);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.find-case{
+  flex: none; padding: .3rem .55rem; border-radius: var(--r-1);
+  font: 500 clamp(.68rem, 1.1vw, .78rem)/1 var(--sans);
+  letter-spacing: .08em; color: var(--ink-2);
+  transition: color .3s var(--ease);
+}
+.find-case.on{ color: var(--accent); font-weight: 600 }
+.find-step{
+  flex: none; width: 1.7rem; height: 1.7rem; display: grid; place-items: center;
+  border-radius: var(--r-1); font: 500 .95rem/1 var(--sans); color: var(--ink-2);
+  transition: color .3s var(--ease);
+}
+.find-step:hover{ color: var(--ink) }
+/* плашка текущего совпадения — поверх листа, как закладка */
+.find-layer{ position: fixed; inset: 0; z-index: 46; pointer-events: none }
+.find-layer i{
+  position: absolute; display: none; border-radius: var(--r-1);
+  background: var(--accent-wash); box-shadow: 0 0 0 .5px var(--accent-soft);
+  transition: left .2s var(--ease), top .2s var(--ease), width .2s var(--ease);
+}
+.find-layer.on i{ display: block; animation: fadeUp .3s var(--ease) both }
+
+/* ————————————————————————————————————————
+   Файлы: шторка снизу
+   ———————————————————————————————————————— */
+.veil{
+  position: fixed; inset: 0; z-index: 100;
+  background: var(--veil);
+  -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+  animation: veilIn .6s var(--ease) both;
+}
+.veil.gone{ animation: veilOut .5s var(--ease) both; pointer-events: none }
+@keyframes veilIn{ from{ opacity: 0; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0) } }
+@keyframes veilOut{ to{ opacity: 0; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0) } }
+.tray{
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: min(68vh, 41rem);
+  overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: none;
+  border-radius: var(--r-4) var(--r-4) 0 0;
+  /* как у ленты: пока не прокручено — шторка прозрачна, заливка проявляется классом .veiled */
+  background: transparent;
+  transition: background-color .5s ease;
+  -webkit-backdrop-filter: blur(6px) saturate(1.3); backdrop-filter: blur(6px) saturate(1.3);
+  box-shadow: 0 0 0 .5px var(--line), inset 0 1px 0 var(--glass-edge), 0 -30px 80px -24px rgb(var(--shadow-ink) / .34);
+  animation: trayIn .85s var(--ease) both;
+}
+.tray.veiled{ background: var(--tray-bg) }
+/* заворот: у верхней кромки содержимое размывается и тает — лист уходит под панель */
+.tray::before{
+  content: ""; position: sticky; top: 0; z-index: 5;
+  display: block; height: 2.1rem; margin-bottom: -2.1rem;
+  pointer-events: none; border-radius: var(--r-4) var(--r-4) 0 0;
+  background: linear-gradient(var(--tray-bg) 42%, transparent);
+  -webkit-backdrop-filter: blur(9px) saturate(1.5); backdrop-filter: blur(9px) saturate(1.5);
+  -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent);
+  opacity: 0; transition: opacity .5s ease;
+}
+.tray.veiled::before{ opacity: 1 }
+.veil.gone .tray{ animation: trayOut .55s var(--ease) both }
+@keyframes trayIn{ from{ transform: translateY(100%) } }
+@keyframes trayOut{ to{ transform: translateY(100%) } }
+.tray-grip{ width: 2.6rem; height: .28rem; border-radius: 9px; background: var(--line); margin: .7rem auto 0; flex: none }
+.tray-in{ width: min(72rem, 100%); margin: 0 auto; display: flex; flex-direction: column; flex: none; padding: 0 clamp(1rem, 4vw, 2.4rem) }
+.tray-head{ display: flex; align-items: flex-end; gap: 1rem; padding: 1rem 0 1.1rem }
+.tray-title{ margin: 0; font: 500 clamp(1.55rem, 3.3vw, 2.1rem)/1 var(--serif); letter-spacing: -.012em }
+.tray-sub{ margin: .45rem 0 0; font: 450 .78rem var(--sans); color: var(--ink-3) }
+.tray-sp{ flex: 1 }
+.tray-btn{ display: inline-flex; align-items: center; gap: .5rem; padding: .62rem .95rem; border-radius: var(--r-2); font: 500 .8rem var(--sans); color: var(--ink-2); text-transform: uppercase; transition: color .35s var(--ease) }
+.tray-btn.primary{ background: var(--accent); color: #fff; box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--accent) 70%, transparent) }
+.tray-btn.on{ color: var(--accent); font-weight: 600 }
+.tray-btn svg{ width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+.tray-list{
+  padding: .2rem .2rem 2rem; margin: 0 -.2rem;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); gap: 1.1rem; align-content: start;
+}
+
+/* лёгкая тема: плёнка вместо стекла — тонкая тень, без глянцевой кромки */
+html[data-theme="light"] :is(.drop, .live, .tip, .row-pop){
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.45), 0 0 0 .5px var(--line), 0 14px 34px -16px rgb(var(--shadow-ink) / .26);
+}
+html[data-theme="light"] .modal-card{
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.45), 0 0 0 .5px var(--line), 0 24px 54px -22px rgb(var(--shadow-ink) / .32);
+}
+html[data-theme="light"] .tray{
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.45), 0 0 0 .5px var(--line), 0 -26px 70px -30px rgb(var(--shadow-ink) / .30);
+}
+
+/* ————— «Ещё»: та же шторка; разделы — страницами вбок —————
+   Пять страниц: Действия+Статистика · Преобразования+Анализ · Диктовка+Распознавание ·
+   Текст+Оформление · Информация. Листаются перетаскиванием, колесом, кликом у края
+   и стрелками; движение — только transform, как у листов на столе. */
+/* кегль страниц задаёт переменная --more-fs: её считает скрипт,
+   меряя самую заполненную страницу, чтобы на ней всё влезло в карточку */
+.tray.pager{ display: flex; flex-direction: column; overflow: hidden; height: min(76vh, 50rem); font-size: var(--more-fs, 1rem) }
+.more-view{ flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none }
+.more-track{
+  display: flex; height: 100%;
+  transform: translateX(0);
+  transition: transform .56s var(--ease);
+  will-change: transform;
+}
+/* страница листается сама по вертикали; ширину держит .tray-in, как во всех шторках.
+   Пока содержимого мало, оно разрежается на всю высоту — плашка не виснет пустым низом */
+.more-page{
+  flex: none; width: 100%; height: 100%;
+  display: flex; flex-direction: column;
+  overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--scroll) transparent;
+}
+.more-page .tray-in{
+  flex: none; min-height: 100%; justify-content: flex-start;
+  padding-top: 1.1rem; padding-bottom: 1.7rem;
+}
+/* на лёгких страницах разделы стоят столбцами, как таблица */
+.more-cols{ display: grid; align-items: start; column-gap: clamp(1.6em, 4vw, 4.5em) }
+.more-cols.c2{ grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.more-cols.c3{ grid-template-columns: repeat(3, minmax(0, 1fr)) }
+/* раздел — как таблица: заголовок столбца сверху, под ним пункты */
+.more-sec{
+  display: grid;
+  grid-template-rows: min-content auto;
+  row-gap: .85em;
+  align-items: start;
+  padding: 1.45em 0 .35em;
+  min-width: 0;
+}
+.more-sec .drop-cap{
+  grid-column: 1; grid-row: 1;
+  margin: 0; padding: 0;
+  font: 500 .78em/1 var(--sans);
+  letter-spacing: .18em; text-transform: uppercase; color: var(--ink-3);
+}
+.more-sec > .more-actions,
+.more-sec > .stat-grid{ grid-column: 1; grid-row: 2 }
+.more-sec > .more-note,
+.more-sec > .asr-progress{ grid-column: 1; grid-row: 3 }
+/* в паре с соседним столбцом первый раздел — простым списком */
+.more-cols .more-sec:first-child .more-actions{ grid-template-columns: 1fr }
+.more-actions{
+  display: grid; align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: .12em 1em;
+  margin: 0 -.55em;
+}
+/* преобразования: четыре колонки, как заказано */
+.more-actions.c4{ grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.more-sec .tray-btn{
+  justify-self: start; text-align: left; min-width: 0; max-width: 100%;
+  padding: .34em .55em; border-radius: var(--r-1);
+  font: 500 .9em/1.5 var(--sans);
+  letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2);
+}
+.more-sec .tray-btn.on{ color: var(--accent); font-weight: 500; background-color: transparent }
+.more-sec .tray-btn:focus-visible{ outline: 1px solid var(--accent); outline-offset: 1px }
+
+/* текстовые кнопки: при наведении слева направо, плавно и быстро,
+   по кнопке проходит мягкая заливка naszych цветов — как плёночный блик */
+:is(.rb-word, .tray-btn:not(.primary), .di, .chip-btn, .modal-pick){
+  background-image: linear-gradient(var(--hover), var(--hover));
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 0% 100%;
+  transition: color .35s var(--ease), background-color .3s var(--ease), background-size .25s var(--ease);
+}
+:is(.rb-word, .tray-btn:not(.primary), .di, .chip-btn, .modal-pick):hover{ background-size: 100% 100% }
+.tray-btn.primary{ transition: background-color .25s var(--ease), box-shadow .25s var(--ease) }
+.tray-btn.primary:hover{ background-color: color-mix(in srgb, var(--accent) 90%, #000) }
+/* выход — не в ряду с печатью: отдельно и цветом акцента */
+.more-sec .more-exit{ margin-top: 1.2em; color: var(--accent) }
+.more-stepper{
+  display: inline-flex; align-items: center; gap: .08rem; flex: none;
+  justify-self: start;
+  margin: .3rem 0 0; padding: 0 .4rem 0 0;
+  border-radius: var(--r-1);
+}
+.more-stepper .zbtn{
+  width: 1.9em; height: 1.9em; border-radius: var(--r-1);
+  font: 500 1.05em/1 var(--sans); color: var(--ink-2);
+}
+.more-stepper .zbtn:hover{ background: transparent; color: var(--ink-2) }
+.more-stepper output, .more-stepper .fs-out{
+  min-width: 3.8em; padding: 0 .12em; text-align: center;
+  font: 450 .92em var(--sans); color: var(--ink-2); font-variant-numeric: tabular-nums;
+}
+.more-sec .di{ max-width: 34em }
+/* статистика: сетка три на три, число — главная буква страницы */
+.stat-grid{
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.9em clamp(1.4em, 3vw, 3em); margin: .2em -.5em 0 0;
+}
+.stat{ display: flex; flex-direction: column; gap: .3rem; min-width: 0 }
+.stat b{
+  display: block; font: 500 2.7em/1 var(--serif); color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; max-width: 100%; overflow: hidden;
+}
+.stat i{ font: 450 .78em/1.35 var(--sans); font-style: normal; color: var(--ink-3) }
+@media (max-width: 720px){
+  .more-cols.c2, .more-cols.c3{ grid-template-columns: 1fr }
+  .more-page .tray-in{ padding-top: .8rem; padding-bottom: 1.2rem }
+  .more-sec{ row-gap: .5rem; padding: 1.1rem 0 .3rem }
+  .more-actions.c4{ grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr)) }
+  .more-actions{ margin-left: -.55rem }
+  .stat-grid{ grid-template-columns: repeat(auto-fit, minmax(5.2em, 1fr)) }
+  .stat b{ font-size: 1.55em }
+  .more-sec .more-exit{ margin-top: .8rem }
+}
+/* справка «Управление» */
+.help-table{ width: 100%; margin: .3rem 0 .9rem; border-collapse: collapse; font: 400 clamp(.72rem, .9vw, .84rem)/1.45 var(--serif); color: var(--ink) }
+.help-table td{ padding: .38rem .5rem .38rem 0; border-bottom: 1px solid var(--line-soft); vertical-align: top }
+.help-table td:last-child{ width: 9.2rem; text-align: right; font: 450 clamp(.66rem, .8vw, .76rem)/1.5 var(--sans); color: var(--ink-2) }
+.help-table thead th{ padding: .85rem .5rem .28rem 0; font: 500 clamp(.58rem, .7vw, .66rem)/1 var(--sans); letter-spacing: .13em; text-transform: uppercase; color: var(--ink-3); text-align: left; border-bottom: 1px solid var(--line-soft) }
+.help-table thead:first-child th{ padding-top: .1rem }
+.help-table .help-note td{ font: italic 400 clamp(.66rem, .8vw, .76rem)/1.5 var(--serif); color: var(--ink-3); border-bottom: none; padding-top: .5rem }
+/* Диктовка: состояние локальной модели и прогресс её скачивания */
+.more-note{ margin: 0; padding: .05em .55em 0 0; font: 450 .8em/1.5 var(--sans); color: var(--ink-2) }
+.asr-progress{ display: flex; align-items: center; gap: .6em; margin: 0; padding: .1em .55em .2em 0; font: 450 .74em var(--sans); color: var(--ink-2); font-variant-numeric: tabular-nums }
+.asr-progress i{ position: relative; flex: 1; height: 3px; border-radius: 3px; overflow: hidden; background: var(--line-soft) }
+.asr-progress i::after{ content: ""; position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); border-radius: 3px; background: var(--accent); transition: width .3s var(--ease) }
+
+/* Подтверждение необратимого действия: по центру, поверх шторки */
+.modal-veil{ display: grid; place-items: center; padding: 1.5rem; z-index: 120 }
+.modal-card{
+  width: min(26rem, calc(100vw - 3rem)); max-height: min(86vh, 42rem);
+  overflow-y: auto; overscroll-behavior: none;
+  padding: 1.5rem 1.6rem 1.3rem; border-radius: var(--r-3);
+  background: var(--modal-bg);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6);
+  box-shadow: 0 0 0 .5px var(--line), inset 0 1px 0 var(--glass-edge), 0 30px 70px -20px rgb(var(--shadow-ink) / .50);
+  animation: cardIn .35s var(--ease) both;
+}
+.modal-title{ margin: 0 0 .5rem; font: 500 1.4rem/1.15 var(--serif); letter-spacing: -.012em }
+.modal-note{ margin: 0 0 1.2rem; font: 400 .95rem/1.55 var(--serif); color: var(--ink-2) }
+.modal-actions{ display: flex; justify-content: flex-end; gap: .6rem }
+/* Операции в «Ещё»: кнопки сеткой, словами */
+.ops-grid{ display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0 .2rem }
+.drop-cap-gap{ margin-top: 1.2rem }
+/* Окна операций: поля, результат, сравнение, читаемость */
+.modal-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin: .2rem 0 .9rem }
+.modal-text{ width: 100%; min-height: 11rem; margin: .2rem 0 1rem; padding: .7rem .85rem; border-radius: var(--r-2); border: 1px solid var(--line); background: var(--paper); font: 400 .95rem/1.6 var(--serif); color: var(--ink); resize: vertical }
+.modal-area{ width: 100%; min-height: 8rem; padding: .7rem .85rem; border-radius: var(--r-2); border: 1px solid var(--line); background: var(--paper); font: 400 .95rem/1.6 var(--serif); color: var(--ink); resize: vertical }
+.modal-text:focus, .modal-area:focus{ outline: none; border-color: var(--accent) }
+.modal-foot{ display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap }
+.modal-count{ font: 450 .82rem var(--sans); color: var(--ink-3); font-variant-numeric: tabular-nums }
+.modal-select{ padding: .45rem .6rem; border-radius: var(--r-2); border: 1px solid var(--line); background: var(--paper); font: 450 .86rem var(--sans); color: var(--ink) }
+.check-row{ display: flex; align-items: center; gap: .9rem; flex-wrap: wrap }
+.check{ display: inline-flex; align-items: center; gap: .45rem; font: 450 .86rem var(--sans); color: var(--ink-2) }
+.check input{ accent-color: var(--accent); width: 1rem; height: 1rem; margin: 0 }
+.diff-out{ margin-top: 1rem }
+.diff-text{ max-height: 18rem; overflow: auto; padding: .8rem .9rem; border-radius: var(--r-2); background: var(--hover); font: 400 .92rem/1.65 var(--serif); color: var(--ink); white-space: pre-wrap; word-break: break-word }
+.diff-text ins{ background: color-mix(in srgb, #43d17c 28%, transparent); text-decoration: none }
+.diff-text del{ background: color-mix(in srgb, #ff5c5c 26%, transparent) }
+.freq-list{ display: flex; flex-wrap: wrap; gap: .45rem; margin: .3rem 0 1rem }
+.freq-chip{ display: inline-flex; align-items: baseline; gap: .4rem; padding: .35rem .65rem; border-radius: var(--r-1); background: var(--hover); font: 400 .9rem var(--serif); color: var(--ink) }
+.freq-chip b{ font: 500 .78rem var(--sans); color: var(--accent); font-variant-numeric: tabular-nums }
+/* читаемость: плашка с индексами */
+.rl-plate{ margin: .4rem 0 1.2rem; padding: .9rem 1rem; border-radius: var(--r-2); background: var(--hover) }
+.rl-row{ display: grid; grid-template-columns: 8.5rem auto; column-gap: 1rem; padding: .45rem 0; border-bottom: 1px solid var(--line-soft) }
+.rl-row:last-of-type{ border-bottom: 0 }
+.rl-name{ font: 450 .9rem/1.5 var(--sans); color: var(--ink-2) }
+.rl-value{ font: 500 1.2rem/1.3 var(--serif); color: var(--ink); font-variant-numeric: tabular-nums }
+.rl-note{ grid-column: 1 / -1; font: 400 .8rem/1.45 var(--serif); color: var(--ink-3) }
+.rl-stats{ margin: .8rem 0 0; font: 450 .8rem/1.55 var(--sans); color: var(--ink-3) }
+/* Диалоги архива: поле имени и список имеющихся имён */
+.modal-input{ width: 100%; margin: .2rem 0 .9rem; padding: .7rem .85rem; border-radius: var(--r-2); border: 1px solid var(--line); background: var(--paper); font: 400 1rem var(--sans); color: var(--ink); caret-color: var(--accent) }
+.modal-input:focus{ outline: none; border-color: var(--accent) }
+.modal-list{ max-height: 11rem; overflow-y: auto; margin: 0 0 1rem; padding: .3rem; border-radius: var(--r-2); background: var(--hover) }
+.modal-pick{ display: block; width: 100%; padding: .5rem .7rem; border-radius: var(--r-1); text-align: left; font: 450 .88rem var(--sans); color: var(--ink-2) }
+.modal-pick:hover{ color: var(--ink) }
+.tray-btn[disabled]{ opacity: .4; pointer-events: none }
+.card.doc{ cursor: default }
+.card.doc .card-name{ -webkit-line-clamp: 3 }
+/* меню правого клика в архиве */
+.row-pop{ position: fixed; z-index: 130; min-width: 11rem; padding: .3rem; border-radius: var(--r-2); background: var(--glass-2); -webkit-backdrop-filter: blur(28px) saturate(1.7); backdrop-filter: blur(28px) saturate(1.7); box-shadow: 0 0 0 .5px var(--line), inset 0 1px 0 var(--glass-edge), 0 2px 6px -2px rgb(var(--shadow-ink) / .08), 0 14px 34px -10px rgb(var(--shadow-ink) / .36) }
+.row-pop button{ display: block; width: 100%; padding: .55rem .75rem; border-radius: var(--r-1); text-align: left; font: 500 .86rem var(--sans); color: var(--ink) }
+.row-pop button:hover{ background: var(--hover) }
+.card{
+  position: relative; text-align: left; display: flex; flex-direction: column; gap: .5rem;
+  height: 13rem; padding: 1.1rem 1.15rem 1rem; border-radius: var(--r-2); overflow: hidden;
+  background: linear-gradient(180deg, var(--paper), var(--paper-lo));
+  box-shadow: 0 0 0 .5px rgb(var(--shadow-ink) / .15), 0 1px 2px rgb(var(--shadow-ink) / .06), 0 14px 28px -12px rgb(var(--shadow-ink) / .28), var(--paper-light);
+  animation: cardIn .8s var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms);
+  transition: transform .55s var(--ease), box-shadow .55s var(--ease);
+}
+.card:hover{ transform: translateY(-5px) rotate(-.3deg); box-shadow: 0 0 0 .5px rgb(var(--shadow-ink) / .17), 0 2px 4px rgb(var(--shadow-ink) / .07), 0 26px 44px -16px rgb(var(--shadow-ink) / .38), var(--paper-light) }
+@keyframes cardIn{ from{ opacity: 0; transform: translateY(22px); filter: blur(6px) } }
+.card-name{ position: relative; font: 500 1.12rem/1.25 var(--serif); color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.card-meta{ position: relative; display: flex; gap: .6rem; font: 450 .7rem var(--sans); color: var(--ink-3); font-variant-numeric: tabular-nums }
+.card-del{
+  position: absolute; top: .55rem; right: .55rem; width: 1.8rem; height: 1.8rem; border-radius: var(--r-1); display: grid; place-items: center;
+  color: var(--ink-3); opacity: 0; transition: opacity .35s, background .3s, color .3s;
+}
+.card:hover .card-del, .card-del:focus-visible{ opacity: 1 }
+.card-del:hover{ background: var(--accent-wash); color: var(--accent) }
+.card-del svg{ width: .95rem; height: .95rem; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round }
+.tray-empty{ grid-column: 1 / -1; padding: 3rem 1rem; text-align: center; font: italic 400 1.05rem/1.7 var(--serif); color: var(--ink-3) }
+
+/* ————————————————————————————————————————
+   Загрузка и приветствие: цвет выбранной темы
+   ———————————————————————————————————————— */
+.boot, .lock{ background: var(--bg) }
+.boot::before, .lock::before{
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: var(--bg);
+  background-size: cover;
+}
+.boot{
+  position: fixed; inset: 0; z-index: 500;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity 1s var(--ease), filter 1s var(--ease), visibility 1s;
+}
+.boot.open{ opacity: 0; filter: blur(14px); visibility: hidden; pointer-events: none }
+.boot.gone{ opacity: 0; visibility: hidden }
+/* Загрузка под паролем: строка «пишется» самой собой — по ней бежит каретка.
+   Только transform и opacity, без фильтров: на компоновщике, без лагов. */
+.boot-write{
+  position: absolute; left: 50%; bottom: clamp(2.2rem, 8vh, 5rem);
+  transform: translateX(-50%);
+  width: 180px; height: 2px;
+  background: var(--line-soft); border-radius: 2px;
+}
+.boot-write i{
+  position: absolute; inset: 0 auto 0 0; width: 100%;
+  background: var(--accent); border-radius: 2px;
+  transform: scaleX(0); transform-origin: left center;
+  animation: bootWrite 2.6s cubic-bezier(.45,.05,.25,1) infinite;
+  will-change: transform;
+}
+.boot-write b{
+  position: absolute; top: -3px; left: 0; width: 2px; height: 8px;
+  background: var(--ink); border-radius: 1px;
+  animation: bootCaret 2.6s cubic-bezier(.45,.05,.25,1) infinite;
+  will-change: transform, opacity;
+}
+@keyframes bootWrite{
+  0%   { transform: scaleX(0); transform-origin: left center }
+  44%  { transform: scaleX(1); transform-origin: left center }
+  56%  { transform: scaleX(1); transform-origin: right center }
+  100% { transform: scaleX(0); transform-origin: right center }
+}
+@keyframes bootCaret{
+  0%   { transform: translateX(0); opacity: 0 }
+  6%   { opacity: 1 }
+  44%  { transform: translateX(178px); opacity: 1 }
+  56%  { transform: translateX(178px); opacity: 1 }
+  96%  { transform: translateX(0); opacity: 1 }
+  100% { transform: translateX(0); opacity: 0 }
+}
+
+.lock{
+  position: fixed; inset: 0; z-index: 300;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2rem; padding: 1.5rem;
+  transition: opacity 1s var(--ease), transform 1s var(--ease), filter 1s var(--ease), visibility 1s;
+}
+.lock > *{ position: relative; z-index: 1 }
+.lock.gone{ opacity: 0; visibility: hidden; filter: blur(16px); transform: scale(1.025) }
+
+.lock-greet{
+  margin: 0; font: 450 clamp(2.3rem, 7.6vw, 4.2rem)/1.08 var(--serif); font-synthesis: none; letter-spacing: -.014em; text-align: center; text-wrap: balance;
+}
+.lock-greet .w1{ display: inline-block; animation: fadeUp 1.1s var(--ease) .3s both }
+.lock-greet .w2{ display: inline-block; animation: fadeUp 1.1s var(--ease) .3s both }
+.lock-note{
+  margin: 0; text-align: center; font: 500 .74rem/1.9 var(--sans);
+  letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); white-space: pre-line;
+  min-height: 1.4rem; transition: color .5s var(--ease);
+  animation: fadeUp 1.1s var(--ease) .8s both;
+}
+.lock-note.bad{ color: var(--accent) }
+.lock-pw{ font: 450 1.8rem/1.3 var(--serif); letter-spacing: .04em; text-transform: none; color: var(--accent) }
+/* Поле пароля — просто пустое место с курсором: ни рамки, ни «глаза» */
+.lock-pass, .lock-pass:focus, .lock-pass:hover, .lock-pass:disabled, .lock-pass:-webkit-autofill{
+  appearance: none; -webkit-appearance: none;
+  border: 0; outline: 0; box-shadow: none; background: transparent; border-radius: 0;
+}
+.lock-pass{
+  width: min(22rem, 80vw); padding: .6rem 0; margin: 0;
+  text-align: center; font: 400 1.6rem/1.3 var(--serif); letter-spacing: .22em;
+  color: var(--ink); caret-color: var(--accent);
+  animation: fadeUp 1.1s var(--ease) 1s both;
+}
+.lock-pass::-ms-reveal, .lock-pass::-ms-clear{ display: none !important }
+.lock-pass::-webkit-credentials-auto-fill-button, .lock-pass::-webkit-contacts-auto-fill-button{ visibility: hidden; display: none !important; pointer-events: none; position: absolute; right: 0 }
+.lock-pass:-webkit-autofill{ -webkit-text-fill-color: var(--ink); transition: background-color 99999s }
+.lock-pass.err{ animation: shake .55s var(--ease-io); caret-color: var(--accent) }
+@keyframes fadeUp{ from{ opacity: 0; transform: translateY(14px); filter: blur(8px) } }
+@keyframes shake{ 20%{ transform: translateX(-9px) } 45%{ transform: translateX(7px) } 70%{ transform: translateX(-4px) } }
+
+.noscript-note{ max-width: 34rem; margin: 18vh auto 0; padding: 1.4rem; text-align: center; font-size: 1.05rem; color: var(--ink-2) }
+
+/* ————— Узкие экраны: листы друг под другом ————— */
+@media (max-width: 860px){
+  .workspace{ grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) calc(var(--split) * 50%) }
+  .pane-plan .sheet{ transform: translateY(calc((1 - var(--split)) * 30px)) }
+  .tray{ height: 72vh }
+}
+
+/* ————— Заглушка «цензурные полосы» (cover.js) —————
+   Полосы лежат над текстом по его настоящим строкам; пока лист накрыт,
+   текст не раскладывается и не рисуется. */
+.cover{ position: absolute; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .26s var(--ease) }
+.cover.on{ opacity: 1; transition: none }
+/* Пока лист накрыт, текст не раскладывается и не рисуется */
+.sheet.covered #editor, .sheet.covered #planEditor{ content-visibility: hidden }
+/* Полоса — всегда чёрная, любой ценой: не заливка и не глянец, а матовый
+   след маркера по бумаге. Ровная чернота, сквозь которую видно зерно бумаги:
+   тёмные сгущения краски, редкие светлые крупинки, лёгкие полосы нажима.
+   Никаких бликов и обводок. --t (0…1) сдвигает зерно, чтобы полосы не были близнецами. */
+.cover i{
+  --t: .5;
+  position: absolute; border-radius: 1.5px;
+  background:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='24'><filter id='d' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.9 .95' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .3 0 0 0 0'/></filter><rect width='100%' height='100%' filter='url(%23d)'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='24'><filter id='l' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.95 .9' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 .96  0 0 0 0 .93  0 0 0 0 .88  .085 0 0 0 0'/></filter><rect width='100%' height='100%' filter='url(%23l)'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='24'><filter id='s' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.014 .32' numOctaves='2' seed='11'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .16 0 0 0 0'/></filter><rect width='100%' height='100%' filter='url(%23s)'/></svg>"),
+    #121110;
+  background-size: 96px 24px, 96px 24px, 340px 24px, auto;
+  background-position: calc(var(--t) * -91px) calc(var(--t) * -19px), calc(var(--t) * -83px) calc(var(--t) * -11px), calc(var(--t) * -331px) 0, 0 0;
+  opacity: calc(.86 + var(--t) * .13);
+}
+/* F10: весь экран под полосами, поверх всего; сам принимает все клики */
+.cover.warm{ opacity: .01 }
+/* невидимая проба: текстура полос и все начертания один раз рисуются до пароля */
+.warm-probe{ position: fixed; left: 0; top: 0; width: 12rem; opacity: .01; pointer-events: none; z-index: 0; overflow: hidden; font: 400 1.1rem/1.6 var(--serif); color: var(--ink) }
+.warm-probe b{ font-weight: 650 }
+.warm-probe i{ position: static; display: block; width: 40px; height: 10px; margin-bottom: 4px }
+.cover.shield{ position: fixed; inset: 0; z-index: 1000; pointer-events: auto; background: var(--bg); opacity: 0; transition: opacity .18s var(--ease) }
+.cover.shield.on{ opacity: 1; transition: none }
+
+/* ————— Ширина и положение листов —————
+   На широком экране каждый лист лежит на столе сам по себе: позиция и ширина
+   листа заданы в px (panel.js: --m-x/--m-w, --p-x/--p-w), а вокруг бумаги
+   оставлен запас --bleed, чтобы тень листа не обрезалась.
+   Край листа тянется: у основного правый — ширина, левый — сдвиг;
+   у второго зеркально. */
+:root{ --seam: .75rem; --bleed: 36px; --edge: 10px }
+.probe{ position: absolute; width: var(--gut); height: 0; visibility: hidden }
+.sheet-grip{
+  display: none; position: absolute; top: 0; bottom: 0; width: 14px; z-index: 3;
+  touch-action: none;
+}
+.sheet-grip-r{ right: -7px }
+.sheet-grip-l{ left: -7px }
+.sheet-grip:focus-visible{ outline: none }
+.sheet-grip:focus-visible::after{ content: ""; position: absolute; top: 0; bottom: 0; left: 6px; width: 2px; background: var(--accent) }
+.app.resizing{ user-select: none }
+/* каретка не рисуется, пока листы едут или меняют ширину — иначе она тянется за листом */
+.app.moving .ProseMirror, .app.resizing .ProseMirror{ caret-color: transparent }
+.app.resizing .sheet{ transition: none }
+
+@media (min-width: 861px){
+  .sheet-grip{ display: block }
+  .workspace{ display: block; overflow: hidden }
+  /* панель листа шире бумаги на запас тени и сама не ловит клики —
+     ловят только лист и его края, иначе запас одного листа накрыл бы край другого */
+  #paneMain, #panePlan{ position: absolute; top: 0; bottom: 0; pointer-events: none }
+  #paneMain{ left: calc(var(--m-x) - var(--bleed)); width: calc(var(--m-w) + 2 * var(--bleed)) }
+  #panePlan{ left: calc(var(--p-x) - var(--bleed)); width: calc(var(--p-w) + 2 * var(--bleed)); will-change: transform }
+  .scroller{ padding: 0; pointer-events: none }
+  .sheet{ width: auto; max-width: none; margin-left: var(--bleed); margin-right: var(--bleed); pointer-events: auto }
+  /* второй лист выезжает и уезжает физически, из-за правого края экрана:
+     без тумана, текст едет на листе; закрытый лист не виден и не ловит клики */
+  #panePlan{ opacity: 1; filter: none; visibility: hidden }
+  #panePlan .sheet{ transform: none }
+  .app.split #panePlan{ visibility: visible }
+  /* прогрев: второй лист один раз рисуется на своём месте, пока окно проявляется */
+  .app.warming #panePlan{ visibility: visible; opacity: .01; filter: none }
+  .app.warming #panePlan .sheet{ transform: none }
+  /* в двойном режиме основной лист прижат к левому краю — его левый край не тянется */
+  .app.split .sheet-grip-l{ display: none }
+}
+
+/* ————— Печать: только нужный лист, чёрным по белому ————— */
+@media print{
+  @page{ margin: 18mm 16mm }
+  html, body{ height: auto; overflow: visible; background: #fff }
+  body::before, body::after, .ribbon, .live, .tip, .find-bar, .find-layer, .drop, .veil, .boot, .lock, .rn-overlay, .bm-overlay, .cover{ display: none !important }
+  .app{ position: static; filter: none; opacity: 1; transform: none }
+  .workspace{ position: static; display: block }
+  .pane{ position: static; overflow: visible; opacity: 1; filter: none }
+  #paneMain, #panePlan{ position: static; left: auto; width: auto; pointer-events: auto }
+  .scroller, .sheet{ pointer-events: auto }
+  .sheet-grip{ display: none !important }
+  .scroller{ position: static; overflow: visible; padding: 0 }
+  html[data-print="plan"] #paneMain, html[data-print="main"] #panePlan{ display: none !important }
+  .sheet{ max-width: none; min-height: 0 !important; padding: 0; margin: 0 !important; background: #fff; box-shadow: none; border-radius: 0; transform: none !important }
+  .sheet::before, .sheet::after{ display: none }
+  .ProseMirror{ color: #000; font-size: 12pt; line-height: 1.55 }
+  .ProseMirror h2, .ProseMirror h3{ color: #000; break-after: avoid }
+  .ProseMirror p, .ProseMirror li{ orphans: 3; widows: 3 }
+  .ProseMirror mark{ background: #fbe9a8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact }
+  .spell-err-w{ color: #000 !important }
+}
+

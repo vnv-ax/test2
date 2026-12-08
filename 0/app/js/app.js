@@ -8,16 +8,15 @@ import { toast, lsGet, lsSet, warnOnce } from "./common.js";
 import { HandMarks } from "./handmarks.js";
 import { Bookmarks } from "./bookmarks.js";
 import { kvLoad, keepUnreadable, kvSet } from "./storage.js";
-import { rawSize } from "./idb.js";
-import { load2Show, load2Done, load2Abort, load2Active } from "./loadgate.js";
+
 import { countStats } from "./text.core.js";
 import { initSmoothCaret, watchCaret } from "./caret.js";
-import { softScroll, heavyDoc } from "./scroll.js";
+import { softScroll } from "./scroll.js";
 import { getSetting, setSetting, onSettingChange, applyTheme, getTheme, getZoom, setZoom } from "./settings.js";
 import { createExporter } from "./feature.export.js";
 import { ctx, activeEditor, activeName } from "./ctx.js";
 import { buildExtensions, typographyProps, SCROLL_PROPS, endlessSheet } from "./schema.js";
-import { initPlan, openPlan, closePlan, togglePlan, flushPlan, planSettled } from "./panel.js";
+import { initPlan, openPlan, closePlan, togglePlan, flushPlan } from "./panel.js";
 import { COVER_PROPS, initShield } from "./cover.js";
 import { stopAll } from "./ingest.js";
 import { hotkeys } from "./schema.js";
@@ -114,8 +113,6 @@ document.addEventListener("keydown", e => {
 });
 
 let statText = "";
-// Поиск, попрошенный пока грузился большой текст: откроется, как только лист готов
-let findAfterLoad = false;
 
 // ————— Статистика: считается в отдельном потоке, не задерживая лист.
 // Результат запоминается по документу и выделению; пересчёт идёт после
@@ -125,22 +122,30 @@ let statTimer = 0, statBusy = false, statQueued = false;
 let statsWorker = null;
 let statRefit = null;   // пока шторка «Ещё» открыта — дотянуть кегль под новые цифры
 let statCalculating = false;
+const STAT_ASYNC_LIMIT = 200000;   // ниже этого счёт мгновенный — тире не мелькают
 
 try {
-  statsWorker = new Worker(new URL("./stats.worker.js", import.meta.url), { type: "module" });
-} catch { statsWorker = null; }
+  statsWorker = new Worker(new URL("./stats.worker.js", import.meta.url));
+  statsWorker.addEventListener("error", err => {
+    window.__tetrLog && window.__tetrLog("stats worker: " + (err.message || "ошибка"));
+    statsWorker = null;
+  });
+} catch (err) { statsWorker = null; }
 
 function countStatsAsync(text) {
   if (!statsWorker) return Promise.resolve(countStats(text));
   const id = Math.random();
   return new Promise(resolve => {
-    const handler = e => {
+    const done = st => { clearTimeout(timer); statsWorker.removeEventListener("message", onMessage); resolve(st); };
+    const onMessage = e => {
       const m = e.data || {};
       if (m.id !== id) return;
-      statsWorker.removeEventListener("message", handler);
-      resolve(m.result && !m.result.error ? m.result : countStats(text));
+      done(m.result && !m.result.error ? m.result : countStats(text));
     };
-    statsWorker.addEventListener("message", handler);
+    // Если воркер молчит — не держим шторку на тире вечно.
+    const timer = setTimeout(() => done(countStats(text)), 180000);
+    statsWorker.addEventListener("message", onMessage);
+    statsWorker.postMessage({ cmd: "count", id, text });
   });
 }
 
@@ -163,16 +168,27 @@ function requestStats() {
     return;
   }
   const text = from !== to ? doc.textBetween(from, to, "\n") : ed.getText({ blockSeparator: "\n" });
-  statBusy = true;
-  statCalculating = true;
-  if (moreVeil) paintCalculating();
-  countStatsAsync(text).then(st => {
-    statBusy = false;
-    statCalculating = false;
+  // Большой лист — тире вместо цифр, пока воркер считает; обычный — сразу цифры.
+  const huge = text.length > STAT_ASYNC_LIMIT;
+  if (huge) window.__tetrLog && window.__tetrLog("stats: запрос " + text.length + " знаков");
+  if (huge && statsWorker) {
+    statBusy = true;
+    statCalculating = true;
+    if (moreVeil) paintCalculating();
+    const startedAt = performance.now();
+    countStatsAsync(text).then(st => {
+      statBusy = false;
+      statCalculating = false;
+      window.__tetrLog && window.__tetrLog("stats: готово за " + Math.round(performance.now() - startedAt) + " мс");
+      statMemo = { doc, from, to, st };
+      statApply(st);
+      if (statQueued) { statQueued = false; requestStats(); }
+    });
+  } else {
+    const st = countStats(text);
     statMemo = { doc, from, to, st };
     statApply(st);
-    if (statQueued) { statQueued = false; requestStats(); }
-  });
+  }
 }
 
 function refreshStatText() {
@@ -387,7 +403,8 @@ function paintCalculating() {
   if (!moreVeil) return;
   const grid = moreVeil.querySelector("[data-stats]");
   if (!grid) return;
-  grid.innerHTML = `<span class="stat calculating"><b>ВЁДЁТСЯ ПОДСЧЁТ</b><i></i></span>`;
+  grid.innerHTML = STATS
+    .map(([, label]) => `<span class="stat"><b>—</b><i>${label}</i></span>`).join("");
   fitStatDigits();
 }
 
@@ -399,8 +416,9 @@ function renderStats() {
   const { from, to } = ed.state.selection;
   const fresh = statMemo.st && statMemo.doc === ed.state.doc && statMemo.from === from && statMemo.to === to;
   // прошлые цифры показываются сразу: шторка не должна прыгать в размере,
-  // пока воркер считает новые
-  if (statMemo.st) paintStats(statMemo.st);
+  // пока воркер считает новые. Большой текст — тире вместо цифр.
+  if (statCalculating) paintCalculating();
+  else if (statMemo.st) paintStats(statMemo.st);
   else paintCalculating();
   if (!fresh) requestStats();
 }
@@ -947,7 +965,7 @@ function init() {
   // а группы кнопок ленты съезжают сверху. Движется только transform и opacity.
   const PULL = "cubic-bezier(.2,.8,.3,1.14)";
   $("app").classList.add("launching");
-  let loadDone = false, pendingFocus = false;
+
   function revealBlocks() {
     const app = $("app");
     // только первый экран абзацев: мерить все абзацы миллионного текста незачем
@@ -966,32 +984,16 @@ function init() {
   // ——— загрузка черновика ———
   // Запись, которую не удалось прочесть или разобрать, сначала сохраняется
   // как резервная копия: рабочий ключ можно перезаписывать только после этого.
-  // Большой текст после пароля грузится под вторым экраном загрузки: за ним
-  // прогревается всё — разбор листа, пометки, закладки, план, орфография.
-  // Экран уходит один раз, когда за ним уже ничего не считается: то, что
-  // видит человек после экрана, не тормозит.
-  const LOAD2_LIMIT = 262144;   // четверть мегабайта шифрозаписи — уже большой текст
-  const LOAD2_HOLD_MS = 15000;  // предел ожидания прогрева: дольше не держим
+  // Сценарии большого текста пока отложены: один спинер до пароля,
+  // после пароля черновик просто читается и лист открывается.
   const raf2 = () => Promise.race([
     new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))),
     new Promise(r => setTimeout(r, 400))
   ]);
-  const waitMs = ms => new Promise(r => setTimeout(r, ms));
-  // Пароль введён. До этого второй экран не показывается вовсе: замок со своим
-  // полем должен оставаться на виду и в работе.
-  const unlockedOnce = new Promise(resolve => {
-    if (!document.getElementById("lock")) return resolve();
-    window.addEventListener("unlocked", () => resolve(), { once: true });
-  });
   (async () => {
-    let gated = false;
     const t0 = performance.now();
     const log = msg => window.__tetrLog && window.__tetrLog("load: " + msg + " (" + Math.round(performance.now() - t0) + " ms)");
     try {
-      const bytes = await rawSize(PAGE_KEY);
-      gated = bytes > LOAD2_LIMIT;
-      log(gated ? "черновик " + Math.round(bytes / 1024) + " КБ — экран загрузки" : "черновик мал");
-      if (gated) { await unlockedOnce; await load2Show(); log("кольцо показано"); }   // кольцо, как при запуске
       const res = await kvLoad(PAGE_KEY);
       log("прочитан");
       if (res.unreadable) await keepUnreadable(PAGE_KEY, "Черновик");
@@ -1021,51 +1023,20 @@ function init() {
     window.__tetrDraftReady = true;
     window.dispatchEvent(new Event("tetr:draft-ready"));   // план грузится следом
     log("пометки и закладки разложены");
-    // второй лист и первый проход орфографии — тоже за экраном
-    await Promise.race([
-      Promise.all([planSettled(), spell.firstPass()]),
-      waitMs(LOAD2_HOLD_MS)
-    ]);
-    log("план и орфография готовы");
-    await raf2();
-    window.dispatchEvent(new Event("caret:refresh"));
-    await raf2();   // всё разложено — дать браузеру нарисовать кадр
     window.__tetrEditorReady = true;
     window.TetrBoot && window.TetrBoot.mark("editor");
-    loadDone = true;
-    // каретка встаёт на место ещё за экраном: лист не уезжает на глазах
-    if (!document.getElementById("lock")) { pendingFocus = false; focusEnd(); }
-    log("каретка");
-    await raf2();
-    if (gated) await load2Done();
-    else await load2Abort();   // экран не открывался — на всякий случай
     revealBlocks();
-    // каретка появляется на листе, когда магнитная анимация доиграла:
-    // последний блок стартует на 380+24*38 мс и едет 860 мс
-    setTimeout(focusEnd, 380 + 24 * 38 + 860 + 80);
     log("лист открыт");
+    // Каретку при запуске не ставим вовсе: лист открывается ровно там, где был,
+    // а курсор человек ставит сам — кликом в текст.
+    window.dispatchEvent(new Event("caret:refresh"));
     // сколько в листе узлов и какая у него высота: по этому видно, тяжёлый ли DOM
     try {
       const dom = editor.view.dom;
       log("лист: " + dom.querySelectorAll("*").length + " узлов, " + Math.round($("sheetMain").getBoundingClientRect().height / 1000) + " тыс. px");
     } catch {}
-    if (pendingFocus) setTimeout(focusEnd, 0);   // замок ещё не ушёл — встанет после
-    if (findAfterLoad) setTimeout(() => { if (findAfterLoad) { findAfterLoad = false; openFind(); } }, 60);
   })();
 
-  const focusEnd = () => {
-    if (!loadDone) { pendingFocus = true; return; }   // ещё грузится — встанет после
-    if (document.getElementById("lock")) { pendingFocus = true; return; }   // замок ещё уходит
-    pendingFocus = false;
-    if (!matchMedia("(pointer: fine)").matches || ctx.planOpen) return;
-    try {
-      // На большом листе каретка встаёт там, где стоит лист: прыжок в конец
-      // миллионного текста — это прокрутка на полмиллиона пикселей и
-      // раскладка всего хвоста. Продолжать с конца — привычка маленького текста.
-      editor.commands.focus(heavyDoc(editor) ? undefined : "end");
-    } catch {}
-  };
-  window.addEventListener("tetr:revealed", () => setTimeout(focusEnd, 400));
 }
 
 // ————— Кнопки ленты —————
@@ -1101,14 +1072,12 @@ document.addEventListener("keydown", e => {
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.code === "KeyF") {
     if (document.getElementById("lock") || document.querySelector(".gost-root")) return;
     e.preventDefault();
-    // большой текст ещё грузится под полоской: откроем поиск, как только лист готов
-    if (load2Active()) { findAfterLoad = true; return; }
     openFind();
     return;
   }
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === "h" || e.key === "р")) {
     e.preventDefault();
-    if (document.getElementById("lock") || document.querySelector(".gost-root") || load2Active()) return;
+    if (document.getElementById("lock") || document.querySelector(".gost-root")) return;
     openFindReplace();
   }
 });
@@ -1116,7 +1085,7 @@ document.addEventListener("keydown", e => {
 document.addEventListener("keydown", e => {
   if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "ы")) {
     e.preventDefault();
-    if (document.getElementById("lock") || document.querySelector(".gost-root") || load2Active()) return;
+    if (document.getElementById("lock") || document.querySelector(".gost-root")) return;
     openSaveDialog();
   }
 });
@@ -1130,6 +1099,29 @@ window.__tetrFlush = () => flushDraft().then(ok => { saveArchiveQuiet(); return 
 // ————— Старт —————
 if (!mount || !window.TipTapLib) editorFail(new Error(!mount ? "нет #editor" : "tiptap не загрузился"));
 else init();
+
+// Прогрев меню «Ещё» до пароля: шторка, страницы, их раскладка и анимации.
+// Делается за спинером, поэтому человек ничего не видит.
+window.__tetrWarmMenu = async () => {
+  const v = document.createElement("div");
+  v.className = "veil";
+  v.style.left = "-10000px";
+  v.innerHTML = `<section class="tray pager" aria-hidden="true">${moreInner()}</section>`;
+  document.body.appendChild(v);
+  try {
+    void v.offsetWidth;
+    v.querySelectorAll(".more-page").forEach(pg => { void pg.offsetHeight; });
+    const el = v.querySelector(".tray");
+    if (el && el.animate) {
+      const a = el.animate([{ transform: "translateY(20px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 1 });
+      await a.finished.catch(() => {});
+      a.cancel();
+    }
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  } finally {
+    v.remove();
+  }
+};
 
 window.__tetrUiReady = true;
 window.__tetrLog && window.__tetrLog("app: modules ready");

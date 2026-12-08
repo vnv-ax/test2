@@ -37,9 +37,9 @@ window.__tetrLog("boot: scripts start");
     return window.performance && performance.now ? performance.now() : Date.now();
   };
 
-  // Для экрана пароля нужны только шрифты, лента и сам замок.
-  // Редактор сюда не входит: его черновик лежит в зашифрованном хранилище
-  // и читается только после ввода пароля — он грузится уже за замком.
+  // До пароля прогревается всё, что не требует ключа: шрифты, лента, замок,
+  // оба листа, их слои, анимации. Только текст лежит шифром и ждёт пароля.
+  // Спинер уходит, когда всё это готово.
   var ORDER = ["fonts", "ui", "lock"];
   var ready = Object.create(null);
   var finished = false;
@@ -65,9 +65,27 @@ window.__tetrLog("boot: scripts start");
 
   function finish() {
     if (finished) return;
-    window.__tetrLog("boot: ready in " + Math.round(now() - START) + " ms");
     finished = true;
-    exit();
+    // Всё, что не требует пароля, должно быть готово до снятия спинера.
+    var waited = 0;
+    var warm = function () {
+      if (window.__tetrWarmRun) {
+        try {
+          Promise.resolve(window.__tetrWarmRun()).catch(function (e) {
+            window.__tetrLog("boot: warm: " + (e && e.message || e));
+          }).then(done);
+          return;
+        } catch (e) { /* ниже — страховка */ }
+      }
+      if (waited > 4000) { done(); return; }
+      waited += 100;
+      setTimeout(warm, 100);
+    };
+    var done = function () {
+      window.__tetrLog("boot: ready in " + Math.round(now() - START) + " ms");
+      exit();
+    };
+    warm();
   }
 
   // — Открытие замка плашками —
@@ -150,10 +168,10 @@ window.__tetrLog("boot: scripts start");
     setTimeout(markFonts, 3000);
   })();
 
-  // Хард-дедлайн 4 сек — если что-то зависло, впускаем
+  // Хард-дедлайн — если что-то зависло, впускаем
   setTimeout(function () {
     if (!finished) finish();
-  }, 4000);
+  }, 12000);
 
   // Флаги, установленные до boot.js
   var FLAGS = {

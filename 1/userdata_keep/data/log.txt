@@ -1,0 +1,33 @@
+01:03:14.120 userdir: data=C:\AI\Opencode\Тетрадь основной проект\0\bin\Release\net9.0-windows\userdata_keep\data
+01:03:14.152 userdir: web=C:\AI\Opencode\Тетрадь основной проект\0\bin\Release\net9.0-windows\userdata_keep\runtime-data
+01:03:14.263 appwindow ctor
+01:03:14.283 ctor: web added
+01:03:14.371 web: environment 22 ms
+01:03:14.837 web: core 488 ms
+01:03:15.297 web: cache 948 ms
+01:03:15.422 init: System.IO.DirectoryNotFoundException: Системе не удается найти указанный путь. (0x80070003)
+   at Microsoft.Web.WebView2.Core.Raw.ICoreWebView2_3.SetVirtualHostNameToFolderMapping(String hostName, String folderPath, COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND accessKind)
+   at Microsoft.Web.WebView2.Core.CoreWebView2.SetVirtualHostNameToFolderMapping(String hostName, String folderPath, CoreWebView2HostResourceAccessKind accessKind)
+   at T.AppWindow.InitWeb() in C:\AI\Opencode\Тетрадь основной проект\0\AppWindow.cs:line 176
+   at T.AppWindow.<.ctor>b__12_0(Object <p0>, EventArgs <p1>) in C:\AI\Opencode\Тетрадь основной проект\0\AppWindow.cs:line 144
+01:03:17.564 app window closed
+16:28:33.549 userdir: data=C:\AI\Opencode\Тетрадь основной проект\1\userdata_keep\data
+16:28:33.577 userdir: web=C:\AI\Opencode\Тетрадь основной проект\1\userdata_keep\runtime-data
+16:28:33.688 appwindow ctor
+16:28:33.726 ctor: web added
+16:28:33.814 web: environment 26 ms
+16:28:34.243 web: core 455 ms
+16:28:34.280 web: cache 492 ms
+16:28:34.301 web: source set 513 ms
+16:28:34.359 page: boot: scripts start
+16:28:34.537 page: app: modules ready
+16:28:34.555 web viewport: "{\"w\":1280,\"h\":672,\"dpr\":1.5}"
+16:28:34.559 tetr: assigned
+16:28:35.898 page: boot: ready in 1543 ms
+16:28:38.514 key: set
+16:28:38.584 page: load: прочитан (4047 ms)
+16:28:38.590 page: load: лист разобран (4054 ms)
+16:28:39.268 page: load: пометки и закладки разложены (4731 ms)
+16:28:39.269 page: load: лист открыт (4732 ms)
+16:28:39.271 page: load: лист: 2 узлов, 1 тыс. px (4735 ms)
+16:28:43.223 app window closed

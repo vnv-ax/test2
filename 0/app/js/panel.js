@@ -324,6 +324,9 @@ async function warmEarly() {
     document.body.appendChild(probe);
     await painted();
     probe.remove();
+
+    // 4. меню «Ещё» и его анимации — тоже до пароля, за спинером
+    if (window.__tetrWarmMenu) await window.__tetrWarmMenu();
   } catch {}
 }
 
@@ -408,9 +411,13 @@ export function initPlan() {
     }
   })();
 
-  // всё, что не зависит от текста, греется ещё до ввода пароля (см. warmEarly)
-  if (window.__tetrRevealed) warmEarly();
-  else window.addEventListener("tetr:revealed", warmEarly, { once: true });
+  // Всё, что не зависит от текста, греется под спинером, ещё до пароля.
+  // boot.js вызывает эту функцию и снимает спинер только после её окончания.
+  window.__tetrWarmRun = () => {
+    if (!window.__tetrWarmPromise) window.__tetrWarmPromise = Promise.resolve(warmEarly());
+    return window.__tetrWarmPromise;
+  };
+  window.addEventListener("tetr:revealed", () => { window.__tetrWarmRun(); }, { once: true });
 
   // Второй лист при запуске всегда закрыт: помнятся только ширина и положение основного.
   return editor;

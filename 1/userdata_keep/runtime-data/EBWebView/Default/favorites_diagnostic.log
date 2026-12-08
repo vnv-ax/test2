@@ -1,0 +1,19 @@
+2026-12-07 22:03:14.719: [INFO] CurrentProfilePath: C:\AI\Opencode\Тетрадь основной проект\0\bin\Release\net9.0-windows\userdata_keep\runtime-data\EBWebView\Default
+2026-12-07 22:03:14.719: [INFO] Profiles total count: 1
+2026-12-07 22:03:14.719: [INFO] Profile: name=Профиль 1 path=C:\AI\Opencode\Тетрадь основной проект\0\bin\Release\net9.0-windows\userdata_keep\runtime-data\EBWebView\Default lastActive=null
+2026-12-07 22:03:14.719: [INFO] LastUsedProfileDir: C:\AI\Opencode\Тетрадь основной проект\0\bin\Release\net9.0-windows\userdata_keep\runtime-data\EBWebView\Default
+2026-12-07 22:03:14.719: [INFO] OnDoneLoading sync enabled: 0
+2026-12-07 22:03:14.719: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-07 22:03:14.719: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-07 22:03:14.719: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-07 22:03:17.565: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-08 13:28:34.113: [INFO] CurrentProfilePath: C:\AI\Opencode\Тетрадь основной проект\1\userdata_keep\runtime-data\EBWebView\Default
+2026-12-08 13:28:34.113: [INFO] Profiles total count: 1
+2026-12-08 13:28:34.113: [INFO] Profile: name=Профиль 1 path=C:\AI\Opencode\Тетрадь основной проект\1\userdata_keep\runtime-data\EBWebView\Default lastActive=2026-12-07T22:03:16.377Z
+2026-12-08 13:28:34.113: [INFO] LastUsedProfileDir: C:\AI\Opencode\Тетрадь основной проект\1\userdata_keep\runtime-data\EBWebView\Default
+2026-12-08 13:28:34.113: [INFO] MostRecentlyActiveProfile: name=Профиль 1 path=C:\AI\Opencode\Тетрадь основной проект\1\userdata_keep\runtime-data\EBWebView\Default lastActive=2026-12-07T22:03:16.377Z
+2026-12-08 13:28:34.113: [INFO] OnDoneLoading sync enabled: 0
+2026-12-08 13:28:34.113: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-08 13:28:34.113: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-08 13:28:34.113: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-08 13:28:43.235: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
