@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Генератор скриншотов постов X (Twitter)</title>
+<meta name="description" content="Одностраничный генератор скриншотов постов X (Twitter): дата, время, лайки и ретвиты замазаны. Работает полностью в браузере.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5'/%3E%3Cpath d='M5 4h4.1l4.2 6L18 4h2.9l-6 8.1L21.5 20h-4.1l-4.5-6.4L7.2 20H4.3l6.4-8.6L5 4z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0a0d10;--panel:#12161a;--field:#0c0f12;--border:#283036;--text:#e9edf0;--muted:#8a949d;--accent:#1d9bf0}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:26px 16px 10px}
+h1{font-size:clamp(1.35rem,4.5vw,1.9rem);line-height:1.25;margin:.1em 0 .15em}
+.sub{color:var(--muted);margin:0 0 22px;font-size:15px;max-width:70ch}
+.layout{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:26px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px}
+.field{margin-bottom:14px;min-width:0}
+.field:last-child{margin-bottom:2px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input[type=text],textarea,select{width:100%;background:var(--field);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:10px 12px;font:inherit;font-size:15px}
+textarea{min-height:118px;resize:vertical;line-height:1.45}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+.row3{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.row3 .field{margin-bottom:0}
+.avaRow{display:flex;gap:10px;align-items:center}
+.avaRow img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:1px solid var(--border);flex:none;background:#cfd9de}
+.preview{position:sticky;top:18px;min-width:0}
+.canvasBox{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px}
+canvas{display:block;width:100%;max-width:600px;height:auto;border-radius:12px;margin:0 auto}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{border:0;border-radius:999px;padding:11px 20px;font-weight:700;cursor:pointer;font-size:15px;font-family:inherit}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn.ghost:hover{background:#1a2026}
+.hint{color:var(--muted);font-size:13.5px;margin:12px 2px 0;max-width:70ch}
+footer{max-width:1120px;margin:26px auto 0;padding:14px 16px 30px;color:var(--muted);font-size:13px;border-top:1px solid var(--border)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(8px);background:#1d2732;border:1px solid var(--border);color:var(--text);padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;font-size:14px;z-index:9}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:920px){
+  .layout{grid-template-columns:1fr}
+  .preview{position:static}
+  .wrap{padding-top:18px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Генератор скриншотов постов X (Twitter)</h1>
+  <p class="sub">Введи текст, имя и ник — страница соберёт скриншот поста и замажет дату, время, лайки и ретвиты. Аватар — по ссылке, без ссылки будет стандартная ава X. Готовый результат скачивается PNG. Всё рисуется в браузере, данные никуда не отправляются.</p>
+  <div class="layout">
+    <form class="panel" id="frm" autocomplete="off">
+      <div class="field">
+        <label for="iName">Имя (как в профиле)</label>
+        <input type="text" id="iName" value="Иван Петров" maxlength="60">
+      </div>
+      <div class="field">
+        <label for="iNick">Ник (@username)</label>
+        <input type="text" id="iNick" value="petrov_ivan" maxlength="30">
+      </div>
+      <div class="field">
+        <label for="iText">Текст поста</label>
+        <textarea id="iText" maxlength="2000">Написал пост так, что даже цифры пришлось замазать 😎
+Работает! #проверка @user</textarea>
+      </div>
+      <div class="field">
+        <label for="iAvatar">Ссылка на аватар (необязательно)</label>
+        <div class="avaRow">
+          <img id="avPrev" alt="Аватар">
+          <input type="text" id="iAvatar" placeholder="https://…/avatar.jpg" inputmode="url">
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="sTheme">Тема карточки</label>
+          <select id="sTheme"><option value="dark">Тёмная</option><option value="light">Светлая</option></select>
+        </div>
+        <div class="field">
+          <label for="sLang">Язык карточки</label>
+          <select id="sLang"><option value="ru">Русский</option><option value="en">English</option></select>
+        </div>
+        <div class="field">
+          <label for="sStyle">Стиль замазки</label>
+          <select id="sStyle"><option value="blur">Размытие</option><option value="bar">Плашка</option><option value="pix">Пиксели</option></select>
+        </div>
+      </div>
+    </form>
+    <section class="preview">
+      <div class="canvasBox">
+        <canvas id="cv" width="1800" height="900"></canvas>
+      </div>
+      <div class="btns">
+        <button type="button" class="btn primary" id="bDl">Скачать PNG</button>
+        <button type="button" class="btn ghost" id="bCopy">Скопировать</button>
+        <button type="button" class="btn ghost" id="bNums" title="Перегенерировать случайные цифры">🎲 Другие цифры</button>
+      </div>
+      <p class="hint">Дата, время, лайки и ретвиты автоматически замазываются выбранным стилем; просмотры, цитаты и закладки остаются видимыми. Если сайт с аватаркой блокирует внешние запросы, подставится стандартная ава X.</p>
+    </section>
+  </div>
+</div>
+<footer>Инструмент для мемов, пародий и иллюстраций. Не публикуйте такие скриншоты как настоящие заявления реальных людей — это вводит читателей в заблуждение.</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const S=3, W=600, PX=20;
+const FS='-apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+const f=(w,s)=>w+' '+s+'px '+FS;
+const cv=$('cv'), ctx=cv.getContext('2d');
+
+/* Стандартная ава X: серый круг с силуэтом (встроенный SVG, работает офлайн) */
+const SVG_AV='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><clipPath id="c"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#c)"><rect width="100" height="100" fill="#cfd9de"/><circle cx="50" cy="41" r="15" fill="#fff"/><path d="M50 60c-17 0-28 11-30 40h60c-2-29-13-40-30-40z" fill="#fff"/></g></svg>';
+const DEFAULT_IMG=new Image();
+DEFAULT_IMG.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(SVG_AV);
+
+const THEMES={
+  dark:{bg:'#000000',text:'#e7e9ea',secondary:'#71767b',divider:'#2f3336',bar:'#3e4144',link:'#1d9bf0'},
+  light:{bg:'#ffffff',text:'#0f1419',secondary:'#536471',divider:'#eff3f4',bar:'#0f1419',link:'#1d9bf0'}
+};
+function RU_PLUR(n,forms){const m10=n%10,m100=n%100;return (m10===1&&m100!==11)?forms[0]:(m10>=2&&m10<=4&&(m100<10||m100>=20))?forms[1]:forms[2];}
+function fmtCompact(n,lang){
+  n=Math.max(0,Math.round(n));
+  if(n<1000)return String(n);
+  let v=n/1000, suf=lang==='ru'?' тыс.':'K';
+  if(v>=995){v/=1000;suf=lang==='ru'?' млн':'M';}
+  let s=v>=100?String(Math.round(v)):String(Math.round(v*10)/10).replace(/\.0$/,'');
+  return lang==='ru'?s.replace('.',',')+suf:s+suf;
+}
+const L10N={
+  en:{ph:"What's happening?",defName:'John Doe',likes:'Likes',reposts:'Reposts',quotes:'Quotes',bookmarks:'Bookmarks',
+      time:d=>d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),
+      date:d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),
+      viewsStr:n=>fmtCompact(n,'en')+' Views'},
+  ru:{ph:'Что происходит?',defName:'Имя Фамилия',likes:'Нравится',reposts:'Репосты',quotes:'Цитаты',bookmarks:'Закладки',
+      time:d=>d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),
+      date:d=>d.toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}),
+      viewsStr:n=>n<1000?n+' '+RU_PLUR(n,['просмотр','просмотра','просмотров']):fmtCompact(n,'ru')+' просмотров'}
+};
+function roll(){
+  let s=(Math.random()*4294967296)>>>0||1;
+  const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};
+  return{replies:3+Math.floor(rnd()*800),reposts:10+Math.floor(rnd()*12000),likes:20+Math.floor(rnd()*90000),
+         quotes:2+Math.floor(rnd()*3000),bookmarks:5+Math.floor(rnd()*4000),views:8000+Math.floor(rnd()*5000000),ts:Date.now()};
+}
+const st={name:'Иван Петров',nick:'petrov_ivan',
+  text:'Написал пост так, что даже цифры пришлось замазать 😎\nРаботает! #проверка @user',
+  theme:'dark',lang:'ru',style:'blur',avatarImg:null,nums:roll()};
+
+function fit(str,font,maxW){
+  ctx.font=font;str=String(str);
+  if(ctx.measureText(str).width<=maxW)return str;
+  let s=str;
+  while(s.length>1&&ctx.measureText(s+'…').width>maxW)s=s.slice(0,-1);
+  return s+'…';
+}
+function isLink(t){return /^[#＃@＠]/.test(t)||/^(https?:\/\/|www\.)/i.test(t);}
+function wrapText(text,maxW){
+  ctx.font=f(400,23);
+  const out=[];
+  for(const para of String(text).split('\n')){
+    const words=para.split(/\s+/).filter(Boolean);
+    if(!words.length){out.push([]);continue;}
+    let cur=[],cw=0;
+    const nl=()=>{out.push(cur);cur=[];cw=0;};
+    for(let w of words){
+      let ww=ctx.measureText(w).width;
+      if(ww>maxW){
+        if(cur.length)nl();
+        while(ctx.measureText(w).width>maxW){
+          let lo=1,hi=w.length,k=1;
+          while(lo<=hi){const mid=(lo+hi)>>1;if(ctx.measureText(w.slice(0,mid)).width<=maxW){k=mid;lo=mid+1;}else hi=mid-1;}
+          const piece=w.slice(0,k);
+          cur=[{t:piece,w:ctx.measureText(piece).width,link:isLink(w)}];nl();w=w.slice(k);
+        }
+        ww=ctx.measureText(w).width;
+        cur=[{t:w,w:ww,link:isLink(w)}];cw=ww;continue;
+      }
+      const sp=cur.length?ctx.measureText(' ').width:0;
+      if(cur.length&&cw+sp+ww>maxW)nl();
+      const sp2=cur.length?ctx.measureText(' ').width:0;
+      cw+=sp2+ww;cur.push({t:w,w:ww,link:isLink(w)});
+    }
+    if(cur.length)out.push(cur);
+  }
+  return out;
+}
+/* Замазка: размытие / плашка / пиксели. Размытие и пиксели рисуются во внеэкранном
+   холсте в физических пикселях — так фильтр одинаково работает во всех браузерах. */
+function redactText(str,x,bl,size,weight,color,style,th){
+  ctx.font=f(weight,size);
+  const w=ctx.measureText(str).width;
+  if(style==='bar'){
+    ctx.fillStyle=th.bar;
+    ctx.fillRect(x-3,bl-size+1,w+6,Math.round(size*1.25));
+    return;
+  }
+  const off=document.createElement('canvas');
+  off.width=Math.max(1,Math.ceil(w*S));off.height=Math.ceil(size*1.5*S);
+  const c=off.getContext('2d');
+  c.font=f(weight,size*S);c.fillStyle=color;c.textBaseline='alphabetic';
+  c.fillText(str,0,size*S*0.8);
+  if(style==='pix'){
+    const cell=4*S;
+    const tiny=document.createElement('canvas');
+    tiny.width=Math.max(1,Math.round(off.width/cell));
+    tiny.height=Math.max(1,Math.round(off.height/cell));
+    tiny.getContext('2d').drawImage(off,0,0,tiny.width,tiny.height);
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(tiny,x,bl-size,w,size*1.5);
+    ctx.imageSmoothingEnabled=true;
+    return;
+  }
+  const bp=Math.max(3,size*0.32)*S, pad=Math.ceil(bp*2);
+  const b=document.createElement('canvas');
+  b.width=off.width+pad*2;b.height=off.height+pad*2;
+  const bc=b.getContext('2d');
+  bc.filter='blur('+bp+'px)';
+  bc.drawImage(off,pad,pad);
+  ctx.drawImage(b,x-pad/S,bl-size*0.8-pad/S,(w+2*pad/S),b.height/S);
+}
+function layout(L){
+  ctx.font=f(400,23);
+  const t=st.text.trim();
+  let lines,empty=false;
+  if(t){lines=wrapText(st.text,W-2*PX);}
+  else{empty=true;lines=[[{t:L.ph,w:ctx.measureText(L.ph).width,link:false}]];}
+  const n=Math.max(1,lines.length);
+  const lastBl=84+20+(n-1)*28;
+  const mb=lastBl+34, d1=mb+16, sb=d1+27, d2=sb+17, icy=d2+23, H=icy+23;
+  return{lines,empty,mb,d1,sb,d2,icy,H};
+}
+function rr(c,x,y,w,h,r){
+  c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
+}
+function drawIcon(type){
+  const c=ctx;
+  c.beginPath();
+  if(type==='reply'){
+    rr(c,-9,-8,18,13,4.5);
+    c.moveTo(-3.5,4.6);c.lineTo(-6.2,9.2);c.lineTo(2.2,4.6);
+  }else if(type==='repost'){
+    c.moveTo(-6,-4.5);c.lineTo(6,-4.5);
+    c.moveTo(6,-4.5);c.lineTo(3.2,-6.9);c.moveTo(6,-4.5);c.lineTo(3.2,-2.1);
+    c.moveTo(6,-4.5);c.quadraticCurveTo(9.5,-4.5,9.5,-1);c.lineTo(9.5,1);c.quadraticCurveTo(9.5,4.5,6,4.5);
+    c.moveTo(6,4.5);c.lineTo(-6,4.5);
+    c.moveTo(-6,4.5);c.lineTo(-3.2,2.1);c.moveTo(-6,4.5);c.lineTo(-3.2,6.9);
+    c.moveTo(-6,4.5);c.quadraticCurveTo(-9.5,4.5,-9.5,1);c.lineTo(-9.5,-1);c.quadraticCurveTo(-9.5,-4.5,-6,-4.5);
+  }else if(type==='like'){
+    c.moveTo(0,7.5);
+    c.bezierCurveTo(-2.2,5.8,-9,1.6,-9,-2.9);
+    c.bezierCurveTo(-9,-6.2,-6.7,-8.4,-4.3,-8.4);
+    c.bezierCurveTo(-2.5,-8.4,-0.9,-7.3,0,-5.6);
+    c.bezierCurveTo(0.9,-7.3,2.5,-8.4,4.3,-8.4);
+    c.bezierCurveTo(6.7,-8.4,9,-6.2,9,-2.9);
+    c.bezierCurveTo(9,1.6,2.2,5.8,0,7.5);
+    c.closePath();
+  }else if(type==='views'){
+    c.moveTo(-6,6);c.lineTo(-6,1);
+    c.moveTo(0,6);c.lineTo(0,-3);
+    c.moveTo(6,6);c.lineTo(6,-6);
+  }else if(type==='bookmark'){
+    c.moveTo(-6.5,-8.5);c.lineTo(6.5,-8.5);c.lineTo(6.5,8.5);c.lineTo(0,3.2);c.lineTo(-6.5,8.5);c.closePath();
+  }else if(type==='share'){
+    c.moveTo(0,5);c.lineTo(0,-9);
+    c.moveTo(0,-9);c.lineTo(-3.6,-5.4);c.moveTo(0,-9);c.lineTo(3.6,-5.4);
+    c.moveTo(-7,-1.5);c.lineTo(-7,7.5);c.lineTo(7,7.5);c.lineTo(7,-1.5);
+  }
+  c.stroke();
+}
+function render(){
+  const th=THEMES[st.theme], L=L10N[st.lang];
+  ctx.setTransform(1,0,0,1,0,0);
+  const lay=layout(L);
+  cv.width=W*S;cv.height=lay.H*S;
+  ctx.setTransform(S,0,0,S,0,0);
+  ctx.textBaseline='alphabetic';ctx.textAlign='left';
+  ctx.fillStyle=th.bg;ctx.fillRect(0,0,W,lay.H);
+  /* шапка: аватар, имя, ник, меню */
+  ctx.save();ctx.beginPath();ctx.arc(44,44,24,0,Math.PI*2);ctx.clip();
+  ctx.fillStyle='#cfd9de';ctx.fillRect(20,20,48,48);
+  const av=(st.avatarImg&&st.avatarImg.complete&&st.avatarImg.naturalWidth)?st.avatarImg:DEFAULT_IMG;
+  if(av&&av.complete&&av.naturalWidth)ctx.drawImage(av,20,20,48,48);
+  ctx.restore();
+  ctx.fillStyle=th.text;ctx.font=f(700,17);
+  ctx.fillText(fit(st.name.trim()||L.defName,f(700,17),W-80-60),80,37);
+  ctx.fillStyle=th.secondary;ctx.font=f(400,15);
+  ctx.fillText('@'+fit((st.nick.trim()||'user').replace(/^@+/,''),f(400,15),W-80-60),80,57);
+  ctx.fillStyle=th.secondary;
+  for(const dx of[-8,0,8]){ctx.beginPath();ctx.arc(W-30+dx,36,2.1,0,7);ctx.fill();}
+  /* текст поста (хештеги, упоминания и ссылки — голубые) */
+  ctx.font=f(400,23);
+  const spW=ctx.measureText(' ').width;
+  lay.lines.forEach((toks,i)=>{
+    let x=PX;const bl=84+20+i*28;
+    if(lay.empty){ctx.fillStyle=th.secondary;ctx.fillText(toks[0].t,x,bl);return;}
+    toks.forEach((tk,j)=>{
+      ctx.fillStyle=tk.link?th.link:th.text;
+      ctx.fillText(tk.t,x,bl);x+=tk.w;
+      if(j<toks.length-1)x+=spW;
+    });
+  });
+  /* строка «время · дата · просмотры»: время и дата замазаны */
+  const d=new Date(st.nums.ts);
+  const mb=lay.mb;let x=PX;
+  const seg=(s,red)=>{const w2=ctx.measureText(s).width;
+    if(red)redactText(s,x,mb,15,400,th.secondary,st.style,th);
+    else{ctx.fillStyle=th.secondary;ctx.fillText(s,x,mb);}
+    x+=w2;};
+  const sep=()=>{ctx.fillStyle=th.secondary;ctx.fillText(' · ',x,mb);x+=ctx.measureText(' · ').width;};
+  ctx.font=f(400,15);
+  seg(L.time(d),true);sep();seg(L.date(d),true);sep();seg(L.viewsStr(st.nums.views),false);
+  /* статистика: лайки и репосты замазаны */
+  ctx.fillStyle=th.divider;ctx.fillRect(0,lay.d1,W,1);
+  const items=[[st.nums.likes,L.likes,true],[st.nums.reposts,L.reposts,true],[st.nums.quotes,L.quotes,false],[st.nums.bookmarks,L.bookmarks,false]];
+  x=PX;
+  for(const[num,label,red]of items){
+    const ns=fmtCompact(num,st.lang);
+    ctx.font=f(700,15);const nw=ctx.measureText(ns).width;
+    ctx.font=f(400,15);const lw=ctx.measureText(' '+label).width;
+    if(red)redactText(ns,x,lay.sb,15,700,th.text,st.style,th);
+    else{ctx.fillStyle=th.text;ctx.font=f(700,15);ctx.fillText(ns,x,lay.sb);}
+    ctx.fillStyle=th.secondary;ctx.font=f(400,15);ctx.fillText(' '+label,x+nw,lay.sb);
+    x+=nw+lw+20;
+  }
+  /* нижняя панель с иконками: репосты и лайки замазаны */
+  ctx.fillStyle=th.divider;ctx.fillRect(0,lay.d2,W,1);
+  ctx.strokeStyle=th.secondary;ctx.lineWidth=1.7;ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.font=f(400,13);
+  const groups=[['reply',st.nums.replies,false],['repost',st.nums.reposts,true],['like',st.nums.likes,true],
+                ['views',st.nums.views,false],['bookmark',st.nums.bookmarks,false],['share',null,false]];
+  const slot=(W-2*PX)/groups.length;
+  let sx=PX;
+  for(const[type,num,red]of groups){
+    const cnt=num==null?'':fmtCompact(num,st.lang);
+    const cw2=cnt?ctx.measureText(' '+cnt).width:0;
+    const gw=22+cw2;
+    const gx=sx+(slot-gw)/2;
+    ctx.save();ctx.translate(gx+11,lay.icy);drawIcon(type);ctx.restore();
+    if(cnt){
+      if(red)redactText(' '+cnt,gx+22,lay.icy+4.5,13,400,th.secondary,st.style,th);
+      else{ctx.fillStyle=th.secondary;ctx.fillText(' '+cnt,gx+22,lay.icy+4.5);}
+    }
+    sx+=slot;
+  }
+}
+/* интерфейс */
+let tTmr;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tTmr);tTmr=setTimeout(()=>t.classList.remove('on'),2800);}
+function upd(){
+  st.name=$('iName').value;st.nick=$('iNick').value;st.text=$('iText').value;
+  st.theme=$('sTheme').value;st.lang=$('sLang').value;st.style=$('sStyle').value;
+  render();
+}
+let tmr;
+['iName','iNick','iText','sTheme','sLang','sStyle'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(upd,120);}));
+let avTmr;
+$('iAvatar').addEventListener('input',()=>{clearTimeout(avTmr);avTmr=setTimeout(loadAv,450);});
+function loadAv(){
+  const url=$('iAvatar').value.trim();
+  if(!url){st.avatarImg=null;$('avPrev').src=DEFAULT_IMG.src;render();return;}
+  const full=/^https?:\/\//i.test(url)?url:'https://'+url;
+  const im=new Image();im.crossOrigin='anonymous';
+  im.onload=()=>{st.avatarImg=im;$('avPrev').src=im.src;render();};
+  im.onerror=()=>{st.avatarImg=null;$('avPrev').src=DEFAULT_IMG.src;toast('Не удалось загрузить аватар — поставил стандартную. Нужна прямая ссылка на картинку.');render();};
+  im.src=full;
+}
+$('bDl').addEventListener('click',()=>{
+  try{
+    cv.toBlob(b=>{
+      if(!b){toast('Не удалось создать PNG');return;}
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(b);a.download='x-post-screenshot.png';
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      toast('Скриншот сохранён');
+    },'image/png');
+  }catch(e){toast('Ошибка: '+e.message);}
+});
+$('bCopy').addEventListener('click',async()=>{
+  try{
+    const b=await new Promise(r=>cv.toBlob(r,'image/png'));
+    await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);
+    toast('Скопировано в буфер обмена');
+  }catch(e){toast('Браузер не разрешил копирование — скачай файл кнопкой слева');}
+});
+$('bNums').addEventListener('click',()=>{st.nums=roll();render();});
+$('frm').addEventListener('submit',e=>e.preventDefault());
+$('avPrev').src=DEFAULT_IMG.src;
+DEFAULT_IMG.onload=()=>render();
+upd();
+</script>
+</body>
+</html>
