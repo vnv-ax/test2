@@ -112,13 +112,22 @@
     if (L.header.control) firstHeaderKids.push(new Paragraph({ alignment: A.LEFT, children: [new TextRun({ text: "Контроль", font: family, size: base })] }));
     if (!firstHeaderKids.length) firstHeaderKids.push(empty());
 
-    const footRuns = [];
-    if (L.footer.executor.length) footRuns.push(new TextRun({ text: L.footer.executor.join(", "), font: family, size: L.footer.executorPt * 2 }));
+    /* 5.25: отметка об исполнителе — на последнем листе, от левого поля. Колонтитул печатался бы на каждом листе,
+       поэтому она ставится рамкой, привязанной к низу поля в конце документа (оказывается на последней странице). */
+    if (L.footer.executor.length) {
+      const { FrameAnchorType, HorizontalPositionAlign, VerticalPositionAlign } = D;
+      children.push(new Paragraph({
+        frame: { type: "alignment", alignment: { x: HorizontalPositionAlign.LEFT, y: VerticalPositionAlign.BOTTOM },
+          anchor: { horizontal: FrameAnchorType.MARGIN, vertical: FrameAnchorType.MARGIN },
+          width: mmTwip(tw), height: Math.round(L.footer.executorPt * 20 * 1.2 * L.footer.executor.length) },
+        spacing: { line: 240, lineRule: LineRuleType.AUTO },
+        children: [new TextRun({ text: L.footer.executor.join(", "), font: family, size: L.footer.executorPt * 2 })]
+      }));
+    }
     const firstFootKids = [];
-    if (L.footer.qr || footRuns.length) {
-      const kids = footRuns.slice();
-      if (L.footer.qr) {
-        if (kids.length) kids.push(new TextRun({ text: "\t", font: family, size: base }));
+    if (L.footer.qr) {
+      const kids = [];
+      {
         kids.push(new ImageRun({ type: imgType(L.footer.qr.dataUrl), data: imgData(L.footer.qr.dataUrl),
           transformation: { width: Math.round(mmPx(L.footer.qr.wMm)), height: Math.round(mmPx(L.footer.qr.hMm)) } }));
       }
@@ -153,9 +162,7 @@
         },
         footers: {
           first: new Footer({ children: firstFootKids }),
-          default: new Footer({ children: [L.footer.executor.length
-            ? new Paragraph({ spacing: { line: 240, lineRule: LineRuleType.AUTO }, children: footRuns })
-            : empty()] })
+          default: new Footer({ children: [empty()] })
         },
         children
       }]

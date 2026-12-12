@@ -6,7 +6,7 @@
   --ok:#3f8a5a; --warn:#b07a1c; --err:#c23a33; --info:#7b7a74;
   --shadow-page:0 1px 2px rgba(30,25,20,.08),0 8px 30px rgba(30,25,20,.10);
   --shadow-pop:0 2px 6px rgba(0,0,0,.08),0 18px 48px rgba(0,0,0,.16);
-  --r:10px; --ui:"Golos Text",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --r:10px; --ui:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   color-scheme:light;
 }
 :root[data-theme="dark"]{
@@ -39,7 +39,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
-/* ——— каркас ——— */
+/* ——— кастомные подсказки (тултипы) ——— */
+.tooltip{position:fixed;z-index:100;max-width:240px;padding:6px 10px;font-size:12px;line-height:1.4;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow-pop);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s ease,transform .12s ease}
+.tooltip.show{opacity:1;transform:translateY(0)}
+.tooltip::after{content:"";position:absolute;left:12px;bottom:-6px;border:6px solid transparent;border-top-color:var(--line)}
+.tooltip::before{content:"";position:absolute;left:13px;bottom:-4px;border:5px solid transparent;border-top-color:var(--panel)}
+
 .app{display:grid;grid-template-columns:268px 1fr;height:100%;transition:grid-template-columns .25s ease}
 .app.no-side{grid-template-columns:0 1fr}
 .app.no-side .side{transform:translateX(-100%);visibility:hidden}
@@ -47,7 +52,6 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 /* ——— боковая колонка (список документов) ——— */
 .side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;transition:transform .25s ease,visibility .25s}
 .brand{display:flex;align-items:center;gap:10px;padding:16px 16px 6px}
-.logo{width:26px;height:26px;border-radius:7px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;letter-spacing:-.02em}
 .brand b{font-size:15px;letter-spacing:.14em;font-weight:700}
 .brand small{display:block;font-size:10.5px;color:var(--mute);letter-spacing:.04em;margin-top:1px}
 .side-tools{display:flex;gap:8px;padding:10px 14px 8px}
@@ -103,7 +107,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stro
   font-family:var(--docfont);font-size:var(--docpt);line-height:var(--docline);font-kerning:normal;font-synthesis:none}
 .pg-no{position:absolute;top:10mm;left:0;right:0;text-align:center;font-family:var(--docfont);font-size:var(--docpt)}
 .pg-foot{position:absolute;bottom:10mm;left:var(--ml);right:var(--mr);display:flex;align-items:flex-end;justify-content:space-between;gap:6mm}
-.pg-foot-e{font-family:var(--docfont)}
+.pg-foot-e{position:absolute;left:var(--ml);right:var(--mr);bottom:var(--mb);font-family:var(--docfont);line-height:1.15}
 .pg-emblem{position:absolute;top:10mm;left:0;right:0;display:flex;justify-content:center}
 .pg-ctrl{position:absolute;top:10mm;left:var(--ml);font-family:var(--docfont);font-size:var(--docpt)}
 .pg-label{position:absolute;right:-15mm;top:4mm;font:500 9.5px/1 var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);white-space:nowrap}

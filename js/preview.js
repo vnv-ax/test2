@@ -217,12 +217,10 @@
           e.appendChild(i); pageEl.appendChild(e);
         }
         if (L.header.control) { const c = el("div", "pg-ctrl"); c.textContent = "Контроль"; c.dataset.zone = "blank"; c.dataset.rq = "control"; pageEl.appendChild(c); }
-        if (L.footer.qr || L.footer.executor.length) {
+        if (L.footer.qr) {
           const f = el("div", "pg-foot");
-          const t = el("div", "pg-foot-e"); t.style.fontSize = `${L.footer.executorPt}pt`;
-          t.textContent = L.footer.executor.join(", "); t.dataset.zone = "marks"; t.dataset.rq = "executor"; f.appendChild(t);
-          if (L.footer.qr) { const i = document.createElement("img"); i.src = L.footer.qr.dataUrl; i.alt = "";
-            i.style.width = mm(L.footer.qr.wMm); i.style.height = mm(L.footer.qr.hMm); i.dataset.zone = "marks"; i.dataset.rq = "qr"; f.appendChild(i); }
+          { const i = document.createElement("img"); i.src = L.footer.qr.dataUrl; i.alt = "";
+            i.style.width = mm(L.footer.qr.wMm); i.style.height = mm(L.footer.qr.hMm); i.style.marginLeft = "auto"; i.dataset.zone = "marks"; i.dataset.rq = "qr"; f.appendChild(i); }
           pageEl.appendChild(f);
         }
       } else if (L.header.number) {
@@ -259,6 +257,13 @@
       if (c.brk) { newPage(); return; }
       place(c.items.map(it => itemNode(it, L)));
     });
+
+    /* 5.25: отметка об исполнителе — на последнем листе, от левого поля */
+    if (L.footer.executor.length && stack.lastChild) {
+      const t = el("div", "pg-foot-e"); t.style.fontSize = `${L.footer.executorPt}pt`;
+      t.textContent = L.footer.executor.join(", "); t.dataset.zone = "marks"; t.dataset.rq = "executor";
+      stack.lastChild.appendChild(t);
+    }
 
     /* Якоря: первая нода каждой зоны получает tabindex для клавиатуры */
     const seen = new Set();

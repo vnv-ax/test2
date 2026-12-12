@@ -13,19 +13,25 @@
   const R = (text, o = {}) => ({ text: String(text ?? ""), ...o });
   const lines = s => String(s || "").split("\n").map(x => x.trim()).filter(Boolean);
 
+  /* 5.16/5.20: «УТВЕРЖДАЮ»/«СОГЛАСОВАНО» ставит должностное лицо; для документа или органа — «УТВЕРЖДЕНО» (-Н, -А, -Ы по виду документа) */
+  const stampWord = (cfg, word) => {
+    const w = (cfg.word || word).toUpperCase();
+    if (cfg.kind !== "person" && (w === "УТВЕРЖДАЮ")) return "УТВЕРЖДЕНО";
+    return w;
+  };
   function stampLines(cfg, word) {
     const out = [];
     if (cfg.kind === "person") {
-      out.push(cfg.word || word);
+      out.push(stampWord(cfg, word));
       lines(cfg.position).forEach(l => out.push(l));
       out.push(`__________ ${normalizeName(cfg.name)}`);
       if (cfg.date) out.push(formatDate(cfg.date, "digits"));
     } else if (cfg.kind === "document") {
-      out.push(cfg.word || word);
+      out.push(stampWord(cfg, word));
       out.push([cfg.docKind, cfg.org].filter(Boolean).join(" "));
       out.push([cfg.docDate ? `от ${formatDate(cfg.docDate, "words")}` : "", cfg.docNumber ? `№ ${cfg.docNumber}` : ""].filter(Boolean).join(" "));
     } else {
-      out.push(cfg.word || word);
+      out.push(stampWord(cfg, word));
       if (cfg.board) out.push(cfg.board);
       out.push(`(протокол ${cfg.protDate ? `от ${formatDate(cfg.protDate, "digits")}` : "от ________"}${cfg.protNumber ? ` № ${cfg.protNumber}` : " № ____"})`);
     }
@@ -41,7 +47,7 @@
     const mL = st.longStorage ? 30 : 20, mR = 10;
     const emblemTop = st.emblem && st.emblem.place === "center";
     const mT = 20 + (emblemTop ? st.emblem.hMm + 5 : 0);
-    const mB = 20 + (st.qr ? st.qr.hMm + 4 : 0) + (st.executor.on && st.executor.asFooter ? 9 : 0);
+    const mB = 20 + (st.qr ? st.qr.hMm + 4 : 0) + 0;
     const W = 210, H = 297, tw = W - mL - mR;
     const zone = st.layout === "corner" ? 80 : 120;
     const zL = { indR: Math.max(0, tw - zone) };
@@ -106,7 +112,7 @@
     if (U.orgUnit) lns(st.org.unit, true, "Структурное подразделение").forEach(l => orgItems.push(req(l.t, { ph: l.ph, before: 0, req: "06", zone: "blank", rq: "orgUnit" })));
     if (U.orgPosition) {
       const t = (st.org.position || "").trim();
-      if (t || gh) orgItems.push(req(t ? t.toUpperCase() : "Должность руководителя", { ph: !t, before: 0, req: "07", zone: "blank", rq: "orgPosition" }));
+      if (t || gh) orgItems.push(req(t || "Должность руководителя", { ph: !t, before: 0, req: "07", zone: "blank", rq: "orgPosition" }));
     }
     if (U.orgInfo) lns(st.org.info, true, "Адрес · телефон · e-mail · ОГРН · ИНН/КПП").forEach((l, i) =>
       orgItems.push(req(l.t, { pt: pt - 1, ph: l.ph, before: i ? 0 : extra / 2, req: "08", zone: "blank", rq: "orgInfo" })));
@@ -165,7 +171,7 @@
       }
       if (apprItems.length) push(...apprItems);
       if (addrItems.length) push(...addrItems);
-      else if (gh && !apprItems.length && !addrHas && isLetter(st)) push(addrGhost());
+      else if (gh && !apprItems.length && !addrHas && noPlace(st)) push(addrGhost());
     }
 
     /* Дата (10), номер (11), ссылка (12), место (13) */
@@ -247,6 +253,8 @@
       const A = { zone: "attach", rq: "attach" };
       if (st.attachments.namedInText || (atts.length === 1 && !atts[0].title)) {
         push(req(`Приложение: ${tail(atts[0] || {})}`.trim(), { before: extra, req: "19", ...A }));
+      } else if (atts.length === 1) {
+        push(req(`Приложение: ${atts[0].title}${tail(atts[0]) ? ` ${tail(atts[0])}` : ""}`, { before: extra, req: "19", ...A }));
       } else {
         push(req(atts.length === 1 ? "Приложение:" : "Приложения:", { before: extra, req: "19", ...A }));
         atts.forEach((a, i) => push(req(`${atts.length > 1 ? `${i + 1}. ` : ""}${a.title}${tail(a) ? ` ${tail(a)}` : ""}`,
@@ -262,8 +270,11 @@
     const sigLines = s => {
       let pos = lines(s.position);
       if (personal) pos = [];
-      if (st.org.position && U.orgPosition && st.layout === "long" && !personal) pos = [];
-      if (s.includeOrg && st.org.short) pos = pos.length ? [pos[0] + " " + st.org.short, ...pos.slice(1)] : [st.org.short];
+      if (st.org.position && U.orgPosition && !personal) pos = [];
+      if (s.includeOrg && !personal && !(st.org.position && U.orgPosition)) {
+        const orgName = st.org.short || lines(st.org.name)[0] || "";
+        if (orgName) pos = [...pos, orgName];                 // «Генеральный директор» / «АО «Профиль»» — 5.22
+      }
       return pos;
     };
     const SG = { zone: "sign", rq: "signers" };
@@ -343,6 +354,7 @@
     if (st.toFile.on) {
       push(req(`В дело № ${st.toFile.no || "____"}${st.toFile.year ? ` за ${st.toFile.year} г.` : ""}`, { before: extra * 1.5, req: "30", ...MK("toFile") }));
       lines(st.toFile.position).forEach(t => push(req(t, { req: "30", ...MK("toFile") })));
+      push(P({ ...MK("toFile"), runs: [R("__________")], line: 1, keep: true, req: "30" }));
       if (st.toFile.date) push(req(formatDate(st.toFile.date, "digits"), { req: "30", ...MK("toFile") }));
     }
     const execText = st.executor.on ? [

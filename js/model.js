@@ -204,7 +204,7 @@
     const add = (level, clause, text, zone, rq) => out.push({ level, clause, text, zone, rq });
     const zone = st.layout === "corner" ? 80 : 120;
     const personal = isPersonalDoc(st);
-    if (!st.title.trim() && !personal) add("err", "5.17", "Заголовок к тексту обязателен для всех документов, кроме заявлений и жалоб.", "title", "title");
+    if (!st.title.trim() && !personal) add("warn", "5.17", "Заголовок к тексту («О …») входит в состав общего бланка и бланка письма (6.7) — для документа на бланке его обычно оформляют.", "title", "title");
     else if (st.title && !/^(О|Об|Обо)\s/i.test(st.title.trim()) && !personal) add("info", "5.17", "Заголовок обычно формулируется с предлогом «О» («Об»).", "title", "title");
     if (!noDocType(st) && !docTypeText(st)) add("err", "5.9", "Не указано наименование вида документа.", "title", "docType");
     if (isLetter(st) && st.docType) add("info", "5.9", "На деловых письмах наименование вида документа не указывается.", "title", "docType");
@@ -237,8 +237,11 @@
     else if (st.emblem && logoType === "herb") add("ok", "5.1", "Герб (01) — по центру верхнего поля, 10 мм от края. Герб и эмблема одновременно не допускаются.", "blank", "emblem");
     else if (st.emblem) add("ok", "5.2", "Эмблема (02) — по центру верхнего поля, 10 мм от края. Герб и эмблема одновременно не допускаются.", "blank", "emblem");
     if (st.qr) add("ok", "5.31", "Штрих-код (QR-код) размещается в правом нижнем углу первого листа.", "marks", "qr");
-    if (st.ep.on && st.ep.kind !== "simple" && (!st.ep.cert || !st.ep.owner || !st.ep.from || !st.ep.to))
-      add("warn", "5.23", "Отметка об усиленной ЭП: нужны номер сертификата, владелец и срок действия.", "sign", "ep");
+    if (st.ep.on && st.ep.kind !== "simple" && (!st.ep.owner || !st.ep.from || !st.ep.to || (st.ep.kind === "uq" && !st.ep.cert)))
+      add("warn", "5.23", st.ep.kind === "uq"
+        ? "Отметка об усиленной квалифицированной ЭП: нужны номер сертификата, владелец и срок действия."
+        : "Отметка об усиленной неквалифицированной ЭП: нужны владелец и срок действия (номер сертификата — если есть).", "sign", "ep");
+    if (st.salutation && /[А-ЯЁ]\.\s?[А-ЯЁ]\./.test(st.salutation)) add("warn", "5.18", "В обращении инициалы не указываются — только имя и отчество либо «господин …».", "body", "salutation");
     if (st.executor.on && !st.executor.phone) add("warn", "5.25", "Отметка об исполнителе включает номер телефона.", "marks", "executor");
     if (st.blocks.filter(b => (b.text || "").trim()).length === 0) add("err", "5.18", "Текст документа пуст.", "body", "text");
     return out;

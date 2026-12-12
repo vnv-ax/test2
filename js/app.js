@@ -218,7 +218,9 @@
   const itemHead = (list, id, label) => `<div class="item-h"><b>${esc(label)}</b><button class="mini" data-move="${list}:${id}:-1" title="Выше">${I.up}</button><button class="mini" data-move="${list}:${id}:1" title="Ниже">${I.down}</button><button class="mini d" data-del-item="${list}:${id}" title="Удалить">${I.x}</button></div>`;
   const stampForm = k => {
     const c = st[k];
+    const words = k === "approval" ? ["УТВЕРЖДЕНО", "УТВЕРЖДЕН", "УТВЕРЖДЕНА", "УТВЕРЖДЕНЫ"] : ["СОГЛАСОВАНО", "СОГЛАСОВАН", "СОГЛАСОВАНА", "СОГЛАСОВАНЫ"];
     return `${SEG("Кем", `${k}.kind`, [["person", "Должностным лицом"], ["document", "Документом"], ["board", "Органом"]])}
+      ${c.kind !== "person" ? SEL("Слово (по виду документа)", `${k}.word`, words.map(w => [w, w])) : ""}
       ${c.kind === "person" ? `${TA("Должность", `${k}.position`, { rows: 2 })}<div class="g2">${F("И.О. Фамилия", `${k}.name`)}${F("Дата", `${k}.date`, { type: "date" })}</div>` : ""}
       ${c.kind === "document" ? `<div class="g2">${F("Вид (твор. падеж)", `${k}.docKind`, { ph: "приказом" })}${F("Организация", `${k}.org`)}</div><div class="g2">${F("Дата", `${k}.docDate`, { type: "date" })}${F("Номер", `${k}.docNumber`)}</div>` : ""}
       ${c.kind === "board" ? `${TA("Орган", `${k}.board`, { ph: "Советом директоров АО «Профиль»" })}<div class="g2">${F("Дата протокола", `${k}.protDate`, { type: "date" })}${F("№ протокола", `${k}.protNumber`)}</div>` : ""}`;
@@ -241,7 +243,7 @@
         <div class="row"><button class="btn sm" data-act="saveOrg">★ Запомнить организацию</button></div>` },
     orgUnit: { n: "06", t: "Структурное подразделение", zone: "blank", ...useReq("orgUnit"), body: () => TA("Подразделение", "org.unit", { rows: 1 }) },
     orgPosition: { n: "07", t: "Должность руководителя", d: "Бланк должностного лица", zone: "blank", ...useReq("orgPosition"), body: () => F("Должность", "org.position", { ph: "Генеральный директор" }) },
-    orgInfo: { n: "08", t: "Справочные данные", d: "Адрес, телефон, e-mail, ОГРН, ИНН/КПП", zone: "blank", ...useReq("orgInfo"), body: () => TA("Справочные данные", "org.info", { rows: 3, ph: "125167, г. Москва, ул. Образцова, д. 12\nтел. +7 (495) 000-00-00, e-mail: info@org.ru\nОГРН …; ИНН/КПП …" }) },
+    orgInfo: { n: "08", t: "Справочные данные", d: "Адрес, телефон, e-mail, ОГРН, ИНН/КПП", zone: "blank", ...useReq("orgInfo"), body: () => TA("Справочные данные", "org.info", { rows: 3, ph: "125167, г. Москва, ул. Образцова, д. 12\nтел. +7 (495) 000-00-00, e-mail: info@org.ru\nОКПО …; ОГРН …; ИНН/КПП …" }) },
     control: { n: "29", t: "Отметка «Контроль»", zone: "blank", opt: true, on: s => !!s.control, set: (s, v) => { s.control = v; }, body: () => "" },
 
     formCode: { n: "04", t: "Код формы документа", d: "Например, по ОКУД", zone: "addr", ...useReq("formCode"), body: () => F("Код формы", "formCode", { ph: "Форма по ОКУД 0211151" }) },
@@ -264,7 +266,7 @@
     docType: { n: "09", t: "Вид документа", zone: "title",
       body: s => `<label class="f"><span>Вид</span><select class="in" data-b="kind">${M.KINDS.map(k => `<option value="${k[0]}"${k[0] === s.kind ? " selected" : ""}>${k[1]}</option>`).join("")}</select></label>
         ${s.kind === "other" ? F("Наименование", "docType", { ph: "СПРАВКА" }) : ""}
-        <p class="note">${s.kind === "letter" ? "На деловых письмах наименование вида не печатается (5.9)." : "Наименование печатается прописными буквами."}</p>` },
+        <p class="note">${s.kind === "letter" ? "На деловых письмах наименование вида не указывается (5.9)." : "Указывается под реквизитами составителя (5.9); регистр стандарт не задаёт — по умолчанию прописные."}</p>` },
     title: { n: "17", t: "Заголовок к тексту", d: "О чём документ — «О …»", zone: "title", ...useReq("title"), body: () => TA("Заголовок", "title", { rows: 2, ph: "О предоставлении копии акта проверки" }) },
 
     salutation: { n: "18", t: "Обращение", zone: "body", ...useReq("salutation"), vis: () => !personal(), body: () => F("Обращение", "salutation", { ph: "Уважаемый Иван Иванович!" }) },
@@ -298,7 +300,7 @@
       body: () => `${stampForm("agreement")}${SEG("Место", "agreement.place", [["top", "Левый верхний угол"], ["bottom", "Под текстом"]])}` },
 
     executor: { n: "25", t: "Исполнитель", d: "ФИО и телефон", zone: "marks", opt: true, on: s => s.executor.on, set: (s, v) => { s.executor.on = v; },
-      body: () => `${F("ФИО полностью", "executor.fio")}<div class="g2">${F("Подразделение", "executor.unit")}${F("Должность", "executor.position")}</div><div class="g2">${F("Телефон", "executor.phone")}${F("E-mail", "executor.email")}</div>${TG("В нижнем колонтитуле", "executor.asFooter", "кегль на 2 пт меньше")}` },
+      body: () => `${F("ФИО полностью", "executor.fio")}<div class="g2">${F("Подразделение", "executor.unit")}${F("Должность", "executor.position")}</div><div class="g2">${F("Телефон", "executor.phone")}${F("E-mail", "executor.email")}</div>${TG("В нижнем колонтитуле", "executor.asFooter", "только на последнем листе, кегль на 2 пт меньше (5.25)")}` },
     visas: { n: "21", t: "Визы согласования", zone: "marks", opt: true, on: s => s.visas.length > 0, set: (s, v) => { if (v && !s.visas.length) s.visas.push({ id: uid(), position: "", name: "", date: "", remarks: false }); if (!v) s.visas = []; },
       body: s => `${s.visas.map((v, i) => `<div class="item">${itemHead("visas", v.id, `Виза ${i + 1}`)}
         ${LI("visas", v.id, "position", v.position, { ph: "Начальник юридического отдела" })}
@@ -322,7 +324,7 @@
     sign: { t: "Подпись и согласование", r: ["signers", "ep", "seal", "agreement"] },
     marks: { t: "Отметки", r: ["executor", "visas", "copyCert", "toFile", "qr"] }
   };
-  const GROUPS = [["Бланк", ["emblem", "orgName", "orgUnit", "orgPosition", "orgInfo", "control"]], ["Шапка", ["formCode", "access", "approval", "sender", "reply", "place"]],
+  const GROUPS = [["Бланк", ["emblem", "orgName", "orgUnit", "orgPosition", "orgInfo", "control"]], ["Шапка", ["addressee", "formCode", "access", "approval", "sender", "reply", "place"]],
     ["Текст", ["title", "salutation", "etiquette", "attach"]], ["Подпись", ["ep", "seal", "agreement"]], ["Отметки", ["executor", "visas", "copyCert", "toFile", "qr"]]];
 
   const rqVisible = id => !REQS[id].vis || REQS[id].vis(st);
@@ -355,8 +357,8 @@
   }
   function addHTML() {
     return GROUPS.map(([g, ids]) => {
-      const rows = ids.filter(id => rqVisible(id) && (REQS[id].opt)).map(id => {
-        const r = REQS[id], on = r.on(st);
+      const rows = ids.filter(id => rqVisible(id) && (REQS[id].opt || id === "addressee")).map(id => {
+        const r = REQS[id], on = id === "addressee" ? st.addressees.length > 0 : r.on(st);
         return `<button class="menu-i${on ? " done" : ""}" data-addrq="${id}"><span class="num">${r.n}</span><span class="tt">${esc(r.t)}${r.d ? `<i>${esc(r.d)}</i>` : ""}</span>${on ? "✓" : ""}</button>`;
       }).join("");
       return rows ? `<div class="menu-g">${g}</div>${rows}` : "";
@@ -447,6 +449,10 @@
     if (t.closest("[data-close]")) return closePop();
     const seg = t.closest("[data-seg] button");
     if (seg) { const p = seg.parentElement.dataset.seg; setPath(st, p, seg.dataset.v);
+      if (p === "approval.kind" || p === "agreement.kind") {   // 5.16, 5.20: «УТВЕРЖДАЮ» — только за должностным лицом
+        const k = p.split(".")[0], person = seg.dataset.v === "person";
+        st[k].word = k === "approval" ? (person ? "УТВЕРЖДАЮ" : "УТВЕРЖДЕНО") : "СОГЛАСОВАНО";
+      }
       if (p === "emblem.type" && st.emblem && st.emblem.type !== "tm" && st.emblem.place === "left") st.emblem.place = "center";
       return changed(true); }
     const acc = t.closest("[data-acc]");
@@ -457,6 +463,7 @@
       pop.focus = id; rebuildPop(); return; }
     const addrq = t.closest("[data-addrq]");
     if (addrq) { const id = addrq.dataset.addrq, r = REQS[id];
+      if (id === "addressee") { if (!st.addressees.length) { st.addressees.push(NEW.addressees()); changed(false); } openPop("zone", r.zone, $(`.pg [data-zone="${r.zone}"]`), id); return; }
       if (!r.on(st)) { enableRq(id, true); }
       pop.focus = id; pop.openSet.add(id);
       const z = r.zone; if (r.on(st)) { openPop("zone", z, $(`.pg [data-zone="${z}"]`), id); } return; }
@@ -581,6 +588,34 @@
     addEventListener("beforeunload", () => persist(true));
     if (window.ResizeObserver) new ResizeObserver(() => { if (zoomMode === "fit") applyZoom(); }).observe(stage());
     document.fonts?.ready?.then(() => render(true));
+
+    /* ——— кастомные тултипы ——— */
+    const tipEl = document.createElement("div");
+    tipEl.className = "tooltip";
+    document.body.appendChild(tipEl);
+    let tipTarget = null, tipTimer = 0;
+    function showTip(el) {
+      const text = el.dataset.tooltip; if (!text) return;
+      tipTarget = el; tipEl.textContent = text; tipEl.classList.add("show");
+      const r = el.getBoundingClientRect(), tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+      let x = r.left + r.width / 2 - tw / 2;
+      let y = r.top - th - 10;
+      if (x < 8) x = 8; if (x + tw > innerWidth - 8) x = innerWidth - tw - 8;
+      if (y < 8) y = r.bottom + 10;
+      tipEl.style.left = x + "px"; tipEl.style.top = y + "px";
+    }
+    function hideTip() { tipEl.classList.remove("show"); tipTarget = null; }
+    document.addEventListener("mouseover", e => {
+      const el = e.target.closest("[data-tooltip]");
+      if (el) { clearTimeout(tipTimer); tipTimer = setTimeout(() => showTip(el), 300); }
+    });
+    document.addEventListener("mouseout", e => {
+      const el = e.target.closest("[data-tooltip]");
+      if (el === tipTarget) { clearTimeout(tipTimer); hideTip(); }
+    });
+    document.addEventListener("click", () => hideTip());
+    window.addEventListener("scroll", hideTip, { passive: true });
+    window.addEventListener("resize", hideTip);
   }
 
   function updateChk() {
@@ -625,7 +660,8 @@
       <p style="margin-top:0"><b>Как пользоваться.</b> Вставьте текст (Ctrl+V) — реквизиты распознаются и встают на свои места. Любое поле листа можно нажать: откроется список реквизитов этой зоны по ГОСТ Р 7.0.97-2025.</p>
       <p>Пустые пунктирные поля — места реквизитов, которые ещё не заполнены. Они не попадут ни в Word, ни в PDF.</p>
       <p><b>Горячие клавиши.</b> Ctrl+V — вставить текст · Ctrl+E — Word · Ctrl+P — PDF · Ctrl+Z — отмена · Esc — закрыть панель.</p>
-      <p class="note">Всё работает в браузере. Документы хранятся только на этом устройстве (localStorage); ничего не отправляется на сервер. Стандарт — ГОСТ Р 7.0.97-2025; программа помогает с оформлением, но не заменяет внутренние правила вашей организации (ЛНА).</p></div>`;
+      <p class="note">Всё работает в браузере. Документы хранятся только на этом устройстве (localStorage); ничего не отправляется на сервер. Стандарт — ГОСТ Р 7.0.97-2025; программа помогает с оформлением, но не заменяет внутренние правила вашей организации (ЛНА).</p>
+      <p class="note" style="margin-top:16px;color:var(--mute);font-size:12px">Бесплатно. Безопасно. Безупречно. Сказать спасибо @vnvax</p></div>`;
     p.classList.remove("drawer"); p.style.left = "auto"; p.style.right = "16px"; p.style.top = "58px"; p.style.bottom = "auto";
   }
 
