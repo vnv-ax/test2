@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ГОСТРУКТОР — оформление документов по ГОСТ Р 7.0.97-2025</title>
+<meta name="description" content="Вставьте текст — получите письмо, приказ или заявление, оформленное по ГОСТ Р 7.0.97-2025. Работает в браузере, без регистрации, данные остаются у вас.">
+<meta name="theme-color" content="#d9473f">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+<noscript><style>.app{display:none}</style><p style="font:16px sans-serif;padding:2rem">ГОСТРУКТОР работает на JavaScript. Включите его в браузере.</p></noscript>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side" id="side">
+    <div class="brand"><div class="logo">Г</div><div><b>ГОСТРУКТОР</b><small>ГОСТ Р 7.0.97-2025</small></div></div>
+    <div class="side-tools">
+      <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" placeholder="Поиск" autocomplete="off"></label>
+      <button class="btn-new" id="newDoc" title="Новый документ (Ctrl+Alt+N)" aria-label="Новый документ"><svg class="i" viewBox="0 0 24 24" style="stroke-width:2.2"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+    <nav class="docs" id="docs" aria-label="Документы"></nav>
+    <div class="side-foot">
+      <button class="ibtn" id="btnImport" title="Открыть набор .gostr.json"><svg class="i" viewBox="0 0 24 24"><path d="M12 21V10m0 0 4 4m-4-4-4 4M4 4h16"/></svg></button>
+      <button class="ibtn" id="btnExport" title="Сохранить набор .gostr.json"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 20h16"/></svg></button>
+      <button class="ibtn" id="btnTheme" title="Тема: светлая / тёмная"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+      <button class="ibtn" id="btnHelp" title="О программе"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg></button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="bar" role="toolbar" aria-label="Инструменты">
+      <button class="ibtn" id="btnSide" title="Список документов" aria-label="Список документов"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg></button>
+      <div class="kind"><select id="kind" title="Вид документа" aria-label="Вид документа"></select></div>
+      <div class="sp"></div>
+      <div class="zoom">
+        <button class="ibtn" id="zOut" title="Уменьшить" aria-label="Уменьшить"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <span id="zVal">100%</span>
+        <button class="ibtn" id="zIn" title="Увеличить" aria-label="Увеличить"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="ibtn" id="zFit" title="По ширине окна"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
+      <div class="sep"></div>
+      <button class="ibtn" id="btnAdd" title="Добавить реквизит"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Реквизит</span></button>
+      <button class="ibtn" id="btnFmt" title="Оформление: шрифт, поля, интервал"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span class="lbl">Оформление</span></button>
+      <button class="ibtn" id="btnChk" title="Проверка по ГОСТ"><svg class="i" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span class="lbl">Проверка</span><span class="badge ok" id="chkBadge">✓</span></button>
+      <div class="sep"></div>
+      <button class="ibtn" id="btnPrint" title="Печать или PDF (Ctrl+P)"><svg class="i" viewBox="0 0 24 24"><path d="M7 8V3.5h10V8M7 17H4.5a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1H17M7 14h10v6.5H7z"/></svg><span class="lbl">PDF</span></button>
+      <button class="ibtn primary" id="btnDocx" title="Скачать .docx (Ctrl+E)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 20h16"/></svg><span class="lbl">Word</span></button>
+    </div>
+    <div class="stage" id="stage" tabindex="-1"></div>
+    <div class="status"><span id="stPages"></span><span id="stWords"></span><span class="sp"></span><span id="stSaved">Сохранено на этом устройстве</span></div>
+  </main>
+</div>
+
+<div class="pop" id="pop" hidden role="dialog" aria-modal="false"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="printHost" aria-hidden="true"></div>
+<input type="file" id="fileImg" accept="image/png,image/jpeg,image/webp" hidden>
+<input type="file" id="fileJson" accept=".json,application/json" hidden>
+
+<script src="js/model.js"></script>
+<script src="js/smart.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/preview.js"></script>
+<script src="js/docx.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
