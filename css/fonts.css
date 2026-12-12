@@ -1,5 +1,0 @@
-/* Liberation Serif (OFL) — метрически совместим с Times New Roman: лист на экране = лист в Word */
-@font-face{font-family:'Doc Serif';font-weight:400;font-style:normal;font-display:swap;src:url(../fonts/LiberationSerif-Regular.woff) format('woff')}
-@font-face{font-family:'Doc Serif';font-weight:700;font-style:normal;font-display:swap;src:url(../fonts/LiberationSerif-Bold.woff) format('woff')}
-@font-face{font-family:'Doc Serif';font-weight:400;font-style:italic;font-display:swap;src:url(../fonts/LiberationSerif-Italic.woff) format('woff')}
-@font-face{font-family:'Doc Serif';font-weight:700;font-style:italic;font-display:swap;src:url(../fonts/LiberationSerif-BoldItalic.woff) format('woff')}
